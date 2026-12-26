@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Leaf, RefreshCw } from "lucide-react";
 import { listPublicCategories } from "@/services/collectionRequest.service";
 import type { WasteCategory } from "@/types/wasteCategory";
@@ -118,10 +119,13 @@ export function HomeCategoriesSection() {
                 className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-md"
               >
                 <div className="relative h-48 w-full bg-slate-100">
-                  <img
+                  <Image
                     src={category.image}
                     alt={category.name}
-                    className="h-full w-full object-cover"
+                    fill
+                    unoptimized
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-5">

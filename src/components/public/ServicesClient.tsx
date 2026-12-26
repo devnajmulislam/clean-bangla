@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarCheck,
@@ -219,11 +220,16 @@ export function ServicesClient() {
                 key={cat.id}
                 className="flex items-center gap-3.5 rounded-xl border border-slate-200 p-3.5"
               >
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
-                />
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                  <Image
+                    src={cat.image}
+                    alt={cat.name}
+                    fill
+                    unoptimized
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-semibold text-slate-900">
                     {cat.name}
