@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  CreditCard,
   Loader2,
   MapPin,
   XCircle,
@@ -35,6 +36,7 @@ import {
   cancelMyRequest,
   getMyRequestById,
 } from "@/services/collectionRequest.service";
+import { initiatePayment } from "@/services/payment.service";
 import type { CollectionRequestDetails } from "@/types/collectionRequest";
 
 const CANCELLABLE_STATUSES = new Set(["REQUESTED", "APPROVED", "SCHEDULED"]);
@@ -52,6 +54,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -132,6 +135,27 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
   }
 
   const canCancel = CANCELLABLE_STATUSES.has(details.requestStatus);
+  const canPay =
+    details.requestStatus === "AWAITING_PAYMENT" &&
+    (details.paymentStatus === "UNPAID" || details.paymentStatus === "FAILED");
+  const isPaymentPending =
+    details.requestStatus === "AWAITING_PAYMENT" &&
+    details.paymentStatus === "PENDING";
+
+  const handlePayNow = async () => {
+    if (!details || isPaying) return;
+    setIsPaying(true);
+    setErrorMessage(null);
+    try {
+      const session = await initiatePayment(details.id);
+      window.location.assign(session.gatewayUrl);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Failed to start payment.",
+      );
+      setIsPaying(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -153,17 +177,43 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
           </div>
         </div>
 
-        {canCancel && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setCancelDialogOpen(true)}
-            className="gap-1.5"
-          >
-            <XCircle className="h-4 w-4" />
-            Cancel Request
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {canPay && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handlePayNow}
+              disabled={isPaying}
+              className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              {isPaying ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Redirecting to SSLCOMMERZ...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-4 w-4" />
+                  Pay Now (৳{(details.finalTotalFee ?? details.estimatedTotalFee).toFixed(2)})
+                </>
+              )}
+            </Button>
+          )}
+          {isPaymentPending && (
+            <Badge variant="secondary">Payment Attempt Pending</Badge>
+          )}
+          {canCancel && (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => setCancelDialogOpen(true)}
+              className="gap-1.5"
+            >
+              <XCircle className="h-4 w-4" />
+              Cancel Request
+            </Button>
+          )}
+        </div>
       </div>
 
       {errorMessage && (

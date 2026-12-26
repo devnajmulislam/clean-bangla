@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ClipboardList,
+  CreditCard,
   LayoutDashboard,
   PlusCircle,
   Recycle,
@@ -25,6 +26,11 @@ const CUSTOMER_LINKS = [
     href: "/dashboard/requests",
     label: "My Requests",
     icon: ClipboardList,
+  },
+  {
+    href: "/dashboard/payments",
+    label: "Payments",
+    icon: CreditCard,
   },
   {
     href: "/dashboard/profile",
