@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -245,6 +246,20 @@ export function RegisterForm() {
               "Create Account"
             )}
           </Button>
+          <div className="relative w-full py-1">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">or</span>
+            </div>
+          </div>
+          <GoogleSignInButton
+            disabled={isLoading}
+            callbackURL="/dashboard"
+            label="Sign up with Google"
+            onError={(msg) => setErrorMessage(msg)}
+          />
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link

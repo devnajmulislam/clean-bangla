@@ -68,6 +68,7 @@ export function Navbar({ initialUser }: NavbarProps) {
 
   const navLinks = [
     { href: "/", label: "Home" },
+    { href: "/about", label: "About Us" },
     { href: "/services", label: "Services" },
     { href: "/waste-categories", label: "Waste Categories" },
   ];

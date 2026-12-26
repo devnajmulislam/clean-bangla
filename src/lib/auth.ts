@@ -9,6 +9,8 @@ export type UserRole = (typeof USER_ROLES)[number];
 
 const betterAuthUrl =
   process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
@@ -20,6 +22,16 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  ...(googleClientId && googleClientSecret
+    ? {
+        socialProviders: {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        },
+      }
+    : {}),
   user: {
     additionalFields: {
       phone: {
