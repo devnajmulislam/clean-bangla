@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar, type NavbarUser } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { WasteAssistantWidget } from "@/components/ai/WasteAssistantWidget";
 import { getServerSession } from "@/lib/session";
 import "./globals.css";
 
@@ -30,7 +32,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col font-sans">
         <Navbar initialUser={initialUser} />
-        {children}
+        <div className="flex-1 flex flex-col">{children}</div>
+        <Footer />
+        <WasteAssistantWidget />
       </body>
     </html>
   );

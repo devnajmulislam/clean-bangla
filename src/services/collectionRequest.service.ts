@@ -30,6 +30,31 @@ export async function listPublicCategories(): Promise<WasteCategory[]> {
   return payload.data ?? [];
 }
 
+export async function listPublicCategoriesPaginated(params?: {
+  search?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: "name" | "pricePerKg" | "createdAt";
+  sortOrder?: "asc" | "desc";
+}): Promise<PaginatedResponse<WasteCategory>> {
+  const sp = new URLSearchParams();
+  if (params?.search) sp.set("search", params.search);
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.limit) sp.set("limit", String(params.limit));
+  if (params?.sortBy) sp.set("sortBy", params.sortBy);
+  if (params?.sortOrder) sp.set("sortOrder", params.sortOrder);
+
+  const response = await fetch(
+    `${API_BASE_URL}/waste-categories/public${sp.toString() ? `?${sp.toString()}` : ""}`,
+    { cache: "no-store" },
+  );
+  const payload = (await response.json()) as PaginatedResponse<WasteCategory>;
+  if (!response.ok) {
+    throw new Error(payload.message ?? "Failed to load waste categories");
+  }
+  return payload;
+}
+
 export async function listPublicServiceAreas(): Promise<ServiceArea[]> {
   const response = await fetch(
     `${API_BASE_URL}/service-areas/public?limit=100`,
