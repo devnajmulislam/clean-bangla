@@ -21,6 +21,7 @@ export interface WasteItemSnapshot {
   pricePerKg: number;
   estimatedFee: number;
   actualWeight: number | null;
+  finalFee: number | null;
   recyclableWeight: number | null;
   nonRecyclableWeight: number | null;
   processingStatus: "PENDING" | "PROCESSED";

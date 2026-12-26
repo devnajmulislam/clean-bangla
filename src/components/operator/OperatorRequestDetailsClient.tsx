@@ -563,9 +563,11 @@ export function OperatorRequestDetailsClient({
                 </div>
                 <span className="font-semibold">
                   ৳
-                  {(item.actualWeight !== null
-                    ? item.actualWeight * item.pricePerKg
-                    : item.estimatedFee
+                  {(
+                    item.finalFee ??
+                    (item.actualWeight !== null
+                      ? item.actualWeight * item.pricePerKg
+                      : item.estimatedFee)
                   ).toFixed(2)}
                 </span>
               </div>
