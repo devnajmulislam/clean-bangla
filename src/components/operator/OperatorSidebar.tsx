@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, LayoutDashboard, Truck } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutDashboard,
+  Recycle,
+  Truck,
+  User,
+} from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 const OPERATOR_LINKS = [
@@ -15,6 +21,16 @@ const OPERATOR_LINKS = [
     href: "/operator/requests",
     label: "My Requests",
     icon: ClipboardList,
+  },
+  {
+    href: "/operator/recycling",
+    label: "Recycling",
+    icon: Recycle,
+  },
+  {
+    href: "/operator/profile",
+    label: "My Profile",
+    icon: User,
   },
 ];
 

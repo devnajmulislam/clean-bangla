@@ -3,6 +3,7 @@ import type {
   CreateOperatorPayload,
   CreateOperatorResponse,
   Operator,
+  OperatorDetailsResponse,
   UpdateOperatorPayload,
 } from "@/types/operator";
 import type { ApiResponse } from "@/types/user";
@@ -75,4 +76,17 @@ export async function deleteOperator(id: string): Promise<void> {
   await apiFetch<ApiResponse<void>>(`/operators/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function getOperatorDetails(
+  id: string,
+): Promise<OperatorDetailsResponse> {
+  const response = await apiFetch<ApiResponse<OperatorDetailsResponse>>(
+    `/operators/${id}/details`,
+    { method: "GET" },
+  );
+  if (!response.data) {
+    throw new Error("Operator details not found");
+  }
+  return response.data;
 }

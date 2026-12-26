@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Save } from "lucide-react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import Image from "next/image";
+import {
+  AlertCircle,
+  Camera,
+  CheckCircle2,
+  Loader2,
+  Save,
+  User as UserIcon,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,15 +22,36 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getMyProfile, updateMyProfile } from "@/services/user.service";
+import {
+  getMyProfile,
+  updateMyProfile,
+  uploadMyAvatar,
+} from "@/services/user.service";
 import type { UserProfile } from "@/types/user";
 
-export function CustomerProfileForm() {
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
+interface CustomerProfileFormProps {
+  title?: string;
+  description?: string;
+}
+
+export function CustomerProfileForm({
+  title = "Customer Profile",
+  description = "Update your name, phone number, and profile photo. Email, role, and account status are read-only.",
+}: CustomerProfileFormProps) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -70,6 +99,40 @@ export function CustomerProfileForm() {
       return "Please enter a valid phone number (6-20 characters).";
     }
     return null;
+  };
+
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setErrorMessage(
+        "Invalid image format. Please choose a JPEG, PNG, WebP, or AVIF file.",
+      );
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMessage("Image file size must not exceed 5 MB.");
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const updated = await uploadMyAvatar(file);
+      setProfile(updated);
+      setSuccessMessage("Profile image updated successfully.");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Failed to upload profile image.",
+      );
+    } finally {
+      setIsUploadingAvatar(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -122,11 +185,8 @@ export function CustomerProfileForm() {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle>Customer Profile</CardTitle>
-            <CardDescription>
-              Update your name and phone number. Email, role, and account
-              status are read-only.
-            </CardDescription>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
           </div>
           {profile && (
             <div className="flex items-center gap-2">
@@ -167,6 +227,57 @@ export function CustomerProfileForm() {
               <span>{successMessage}</span>
             </div>
           )}
+
+          {/* Profile Image */}
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-muted/20 p-4">
+            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-background">
+              {profile?.image ? (
+                <Image
+                  src={profile.image}
+                  alt={profile.name || "Profile avatar"}
+                  fill
+                  unoptimized
+                  sizes="64px"
+                  className="object-cover"
+                />
+              ) : (
+                <UserIcon className="h-7 w-7 text-muted-foreground" />
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="profile-avatar" className="text-sm font-medium">
+                Profile Photo
+              </Label>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="profile-avatar"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-xs transition hover:bg-accent ${
+                    isUploadingAvatar ? "pointer-events-none opacity-50" : ""
+                  }`}
+                >
+                  {isUploadingAvatar ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Camera className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {isUploadingAvatar ? "Uploading..." : "Upload Photo"}
+                  </span>
+                </label>
+                <input
+                  id="profile-avatar"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={handleAvatarChange}
+                  disabled={isUploadingAvatar}
+                  className="sr-only"
+                />
+                <span className="text-xs text-muted-foreground">
+                  JPEG, PNG, WebP, or AVIF (max 5 MB)
+                </span>
+              </div>
+            </div>
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="profile-name">Full Name</Label>

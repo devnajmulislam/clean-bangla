@@ -304,6 +304,11 @@ export function OperatorsListClient() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/admin/operators/${op.id}`}>
+                        <Button variant="outline" size="sm">
+                          Details
+                        </Button>
+                      </Link>
                       <Button
                         variant="outline"
                         size="sm"
