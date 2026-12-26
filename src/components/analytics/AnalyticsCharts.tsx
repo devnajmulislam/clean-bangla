@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, PieChart, TrendingUp } from "lucide-react";
+import { BarChart3, Building2, Layers, MapPin, PieChart, TrendingUp } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -240,6 +240,206 @@ export function RecyclingSplitChart({
                 </span>
               </div>
             </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function WasteByCategoryChart({
+  data,
+}: {
+  data: Array<{
+    categoryName: string;
+    collectedWeight: number;
+    recyclableWeight: number;
+    nonRecyclableWeight: number;
+    itemCount: number;
+  }>;
+}) {
+  const maxWeight = Math.max(1, ...data.map((d) => d.collectedWeight));
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Layers className="h-4 w-4 text-emerald-600" />
+          Waste by Category
+        </CardTitle>
+        <CardDescription>
+          Collected, recyclable, and non-recyclable weight (kg) per category
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {data.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No collected waste records by category yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {data.map((item) => {
+              const pct = Math.round((item.collectedWeight / maxWeight) * 100);
+              return (
+                <div key={item.categoryName} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-800">
+                      {item.categoryName} ({item.itemCount})
+                    </span>
+                    <span className="text-slate-600">
+                      {item.collectedWeight.toFixed(2)} kg · Rec:{" "}
+                      {item.recyclableWeight.toFixed(2)} kg · Non-Rec:{" "}
+                      {item.nonRecyclableWeight.toFixed(2)} kg
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-emerald-600"
+                      style={{
+                        width: `${item.collectedWeight === 0 ? 0 : Math.max(4, pct)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function AreaWiseStatsChart({
+  data,
+}: {
+  data: Array<{
+    areaName: string;
+    totalRequests: number;
+    completedRequests: number;
+    cancelledOrRejected: number;
+    totalCollectedWeight: number;
+  }>;
+}) {
+  const maxRequests = Math.max(1, ...data.map((d) => d.totalRequests));
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <MapPin className="h-4 w-4 text-emerald-600" />
+          Area-wise Collection Statistics
+        </CardTitle>
+        <CardDescription>
+          Requests, completions, and collected weight across service areas
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {data.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No service-area collection data recorded yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {data.map((area) => {
+              const pct = Math.round((area.totalRequests / maxRequests) * 100);
+              return (
+                <div key={area.areaName} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-800">
+                      {area.areaName}
+                    </span>
+                    <span className="text-slate-600">
+                      {area.totalRequests} req · {area.completedRequests} done ·{" "}
+                      {area.totalCollectedWeight.toFixed(2)} kg
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-teal-600"
+                      style={{
+                        width: `${area.totalRequests === 0 ? 0 : Math.max(4, pct)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function RecyclingCenterPerformanceChart({
+  data,
+}: {
+  data: Array<{
+    centerName: string;
+    processedRecords: number;
+    requestCount: number;
+    totalRecyclableWeight: number;
+    totalNonRecyclableWeight: number;
+    totalProcessedWeight: number;
+  }>;
+}) {
+  const maxProcessed = Math.max(1, ...data.map((d) => d.totalProcessedWeight));
+
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Building2 className="h-4 w-4 text-emerald-600" />
+          Recycling Center Performance
+        </CardTitle>
+        <CardDescription>
+          Processed recyclable and non-recyclable weights by recycling center
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {data.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No processed recycling center records yet.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {data.map((center) => {
+              const pct = Math.round(
+                (center.totalProcessedWeight / maxProcessed) * 100,
+              );
+              const recycleRate =
+                center.totalProcessedWeight > 0
+                  ? Math.round(
+                      (center.totalRecyclableWeight /
+                        center.totalProcessedWeight) *
+                        100,
+                    )
+                  : 0;
+              return (
+                <div key={center.centerName} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-800">
+                      {center.centerName} ({center.processedRecords} items /{" "}
+                      {center.requestCount} requests)
+                    </span>
+                    <span className="text-slate-600">
+                      Recyclable: {center.totalRecyclableWeight.toFixed(2)} kg (
+                      {recycleRate}%) · Non-Rec:{" "}
+                      {center.totalNonRecyclableWeight.toFixed(2)} kg
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-emerald-600"
+                      style={{
+                        width: `${center.totalProcessedWeight === 0 ? 0 : Math.max(4, pct)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </CardContent>

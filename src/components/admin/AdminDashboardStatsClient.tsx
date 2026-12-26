@@ -15,9 +15,12 @@ import {
   Users,
 } from "lucide-react";
 import {
+  AreaWiseStatsChart,
   MonthlyTrendChart,
+  RecyclingCenterPerformanceChart,
   RecyclingSplitChart,
   StatusBarChart,
+  WasteByCategoryChart,
 } from "@/components/analytics/AnalyticsCharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -272,6 +275,14 @@ export function AdminDashboardStatsClient() {
             }))}
             barColorClass="bg-teal-600"
             emptyMessage="No verified payments recorded for the selected range."
+          />
+
+          <WasteByCategoryChart data={analytics.wasteByCategory} />
+
+          <AreaWiseStatsChart data={analytics.areaWiseStats} />
+
+          <RecyclingCenterPerformanceChart
+            data={analytics.recyclingCenterPerformance}
           />
         </div>
       )}

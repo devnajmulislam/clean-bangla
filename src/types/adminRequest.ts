@@ -69,4 +69,26 @@ export interface AdminAnalytics {
     recyclableWeight: number;
     nonRecyclableWeight: number;
   };
+  wasteByCategory: Array<{
+    categoryName: string;
+    collectedWeight: number;
+    recyclableWeight: number;
+    nonRecyclableWeight: number;
+    itemCount: number;
+  }>;
+  areaWiseStats: Array<{
+    areaName: string;
+    totalRequests: number;
+    completedRequests: number;
+    cancelledOrRejected: number;
+    totalCollectedWeight: number;
+  }>;
+  recyclingCenterPerformance: Array<{
+    centerName: string;
+    processedRecords: number;
+    requestCount: number;
+    totalRecyclableWeight: number;
+    totalNonRecyclableWeight: number;
+    totalProcessedWeight: number;
+  }>;
 }
