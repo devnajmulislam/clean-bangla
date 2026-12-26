@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { RecyclingSummaryCard } from "@/components/shared/RecyclingSummaryCard";
 import {
   approveAdminRequest,
   assignOperatorToRequest,
@@ -464,6 +465,12 @@ export function AdminRequestDetailsClient({
           </div>
         </CardContent>
       </Card>
+
+      {/* Recycling Processing Summary */}
+      <RecyclingSummaryCard
+        wasteItems={details.wasteItems}
+        requestStatus={details.requestStatus}
+      />
 
       {/* Status History */}
       <Card>

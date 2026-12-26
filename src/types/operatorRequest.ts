@@ -49,3 +49,13 @@ export interface RecordCollectionPayload {
   collectionProofImage?: string;
   collectionProofPublicId?: string;
 }
+
+export interface ProcessRecyclingPayload {
+  wasteItems: Array<{
+    categoryId: string;
+    recyclableWeight: number;
+    nonRecyclableWeight: number;
+    recyclingCenter?: string;
+    processingNotes?: string;
+  }>;
+}

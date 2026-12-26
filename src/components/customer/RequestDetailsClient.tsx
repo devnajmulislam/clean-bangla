@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RecyclingSummaryCard } from "@/components/shared/RecyclingSummaryCard";
 import {
   cancelMyRequest,
   getMyRequestById,
@@ -318,6 +319,12 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Recycling Processing Summary */}
+      <RecyclingSummaryCard
+        wasteItems={details.wasteItems}
+        requestStatus={details.requestStatus}
+      />
 
       {/* Status Timeline */}
       <Card>

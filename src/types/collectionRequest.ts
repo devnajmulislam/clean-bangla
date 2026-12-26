@@ -26,6 +26,8 @@ export interface WasteItemSnapshot {
   nonRecyclableWeight: number | null;
   processingStatus: "PENDING" | "PROCESSED";
   processingNotes: string | null;
+  recyclingCenter: string | null;
+  processedAt: string | null;
 }
 
 export interface PickupAddress {

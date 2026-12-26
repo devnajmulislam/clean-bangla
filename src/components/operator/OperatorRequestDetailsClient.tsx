@@ -35,6 +35,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { OperatorRecyclingCard } from "@/components/operator/OperatorRecyclingCard";
 import {
   getOperatorRequestById,
   recordOperatorCollection,
@@ -607,6 +608,9 @@ export function OperatorRequestDetailsClient({
           </CardContent>
         </Card>
       )}
+
+      {/* Recycling Processing (when PAID or COMPLETED) */}
+      <OperatorRecyclingCard details={details} onUpdated={setDetails} />
 
       {/* Status History */}
       <Card>

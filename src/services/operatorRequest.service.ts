@@ -4,6 +4,7 @@ import type {
   OperatorCollectionRequest,
   OperatorCollectionRequestDetails,
   OperatorDashboardStats,
+  ProcessRecyclingPayload,
   RecordCollectionPayload,
   SchedulePickupPayload,
 } from "@/types/operatorRequest";
@@ -90,6 +91,23 @@ export async function recordOperatorCollection(
   );
   if (!res.data) {
     throw new Error("Failed to record collection");
+  }
+  return res.data;
+}
+
+export async function processOperatorRecycling(
+  id: string,
+  payload: ProcessRecyclingPayload,
+): Promise<OperatorCollectionRequestDetails> {
+  const res = await apiFetch<ApiResponse<OperatorCollectionRequestDetails>>(
+    `/operator/requests/${id}/process`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+  if (!res.data) {
+    throw new Error("Failed to process recycling details");
   }
   return res.data;
 }
