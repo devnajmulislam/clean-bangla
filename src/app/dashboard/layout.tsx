@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { CustomerSidebar } from "@/components/customer/CustomerSidebar";
 import { getDashboardPathByRole } from "@/lib/roles";
 import { getServerSession } from "@/lib/session";
 
@@ -21,5 +22,10 @@ export default async function CustomerDashboardLayout({
     redirect(getDashboardPathByRole(normalizedRole));
   }
 
-  return <>{children}</>;
+  return (
+    <div className="flex flex-1 flex-col md:flex-row">
+      <CustomerSidebar />
+      <main className="flex-1 p-6 sm:p-8">{children}</main>
+    </div>
+  );
 }
