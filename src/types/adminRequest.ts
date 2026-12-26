@@ -46,3 +46,27 @@ export interface ListAdminRequestsParams {
   sortBy?: "createdAt" | "preferredPickupDate" | "estimatedTotalFee";
   sortOrder?: "asc" | "desc";
 }
+
+export interface AdminAnalytics {
+  summary: {
+    totalRequests: number;
+    completedRequests: number;
+    totalCustomers: number;
+    activeOperators: number;
+    totalVerifiedRevenue: number;
+    totalCollectedWeight: number;
+    totalRecyclableWeight: number;
+    totalNonRecyclableWeight: number;
+  };
+  requestsByStatus: Array<{ status: string; count: number }>;
+  monthlyRequestTrends: Array<{ month: string; count: number }>;
+  monthlyRevenueTrends: Array<{
+    month: string;
+    revenue: number;
+    count: number;
+  }>;
+  recyclingBreakdown: {
+    recyclableWeight: number;
+    nonRecyclableWeight: number;
+  };
+}

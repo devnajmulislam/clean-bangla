@@ -1,10 +1,30 @@
 import { apiFetch } from "@/services/api";
 import type {
+  AdminAnalytics,
   AdminCollectionRequestDetails,
   AdminRequestsResponse,
   ListAdminRequestsParams,
 } from "@/types/adminRequest";
 import type { ApiResponse } from "@/types/user";
+
+export async function getAdminAnalytics(params?: {
+  startDate?: string;
+  endDate?: string;
+}): Promise<AdminAnalytics> {
+  const searchParams = new URLSearchParams();
+  if (params?.startDate) searchParams.set("startDate", params.startDate);
+  if (params?.endDate) searchParams.set("endDate", params.endDate);
+  const qs = searchParams.toString();
+
+  const res = await apiFetch<ApiResponse<AdminAnalytics>>(
+    `/admin/collection-requests/analytics${qs ? `?${qs}` : ""}`,
+    { method: "GET" },
+  );
+  if (!res.data) {
+    throw new Error("Failed to load admin analytics");
+  }
+  return res.data;
+}
 
 export async function listAdminRequests(
   params: ListAdminRequestsParams = {},

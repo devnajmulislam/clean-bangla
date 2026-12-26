@@ -12,8 +12,15 @@ import {
   CreditCard,
   Loader2,
   PackageCheck,
+  Recycle,
+  Scale,
+  Trash2,
   Truck,
 } from "lucide-react";
+import {
+  RecyclingSplitChart,
+  StatusBarChart,
+} from "@/components/analytics/AnalyticsCharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,33 +86,50 @@ export function OperatorDashboardClient({
   const statCards = [
     {
       label: "Total Assigned",
-      value: stats?.totalAssigned ?? 0,
+      value: stats ? String(stats.totalAssigned) : "0",
       icon: ClipboardList,
     },
     {
-      label: "Approved (To Schedule)",
-      value: stats?.approved ?? 0,
+      label: "Pending (Approved)",
+      value: stats ? String(stats.approved) : "0",
       icon: Clock,
     },
     {
-      label: "Scheduled",
-      value: stats?.scheduled ?? 0,
+      label: "Scheduled Pickups",
+      value: stats ? String(stats.scheduled) : "0",
       icon: Truck,
     },
     {
-      label: "Collected",
-      value: stats?.collected ?? 0,
-      icon: PackageCheck,
-    },
-    {
       label: "Awaiting Payment",
-      value: stats?.awaitingPayment ?? 0,
+      value: stats ? String(stats.awaitingPayment) : "0",
       icon: CreditCard,
     },
     {
+      label: "Paid (To Process)",
+      value: stats ? String(stats.paidAwaitingProcessing) : "0",
+      icon: PackageCheck,
+    },
+    {
       label: "Completed",
-      value: stats?.completed ?? 0,
+      value: stats ? String(stats.completed) : "0",
       icon: CheckCircle2,
+    },
+    {
+      label: "Collected Weight",
+      value: stats ? `${stats.totalCollectedWeight.toFixed(2)} kg` : "0.00 kg",
+      icon: Scale,
+    },
+    {
+      label: "Recyclable Weight",
+      value: stats ? `${stats.totalRecyclableWeight.toFixed(2)} kg` : "0.00 kg",
+      icon: Recycle,
+    },
+    {
+      label: "Non-Recyclable",
+      value: stats
+        ? `${stats.totalNonRecyclableWeight.toFixed(2)} kg`
+        : "0.00 kg",
+      icon: Trash2,
     },
   ];
 
@@ -116,8 +140,8 @@ export function OperatorDashboardClient({
           Operator Dashboard
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Welcome, {operatorName}. View your assigned waste pickups and record
-          collections.
+          Welcome, {operatorName}. View your assigned waste pickups, collected
+          weights, and recycling progress.
         </p>
       </div>
 
@@ -152,6 +176,23 @@ export function OperatorDashboardClient({
           );
         })}
       </div>
+
+      {/* Charts */}
+      {stats && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <StatusBarChart
+            title="Assigned Requests by Status"
+            description="Workflow distribution for your assigned pickups"
+            data={stats.requestsByStatus}
+          />
+          <RecyclingSplitChart
+            title="Your Processed Recycling Breakdown"
+            description="Recyclable vs. non-recyclable weight from your assigned requests"
+            recyclableWeight={stats.totalRecyclableWeight}
+            nonRecyclableWeight={stats.totalNonRecyclableWeight}
+          />
+        </div>
+      )}
 
       {/* Recent Assigned Requests */}
       <Card>

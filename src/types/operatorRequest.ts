@@ -12,7 +12,13 @@ export interface OperatorDashboardStats {
   scheduled: number;
   collected: number;
   awaitingPayment: number;
+  paidAwaitingProcessing: number;
+  pendingRequests: number;
   completed: number;
+  totalCollectedWeight: number;
+  totalRecyclableWeight: number;
+  totalNonRecyclableWeight: number;
+  requestsByStatus: Array<{ status: string; count: number }>;
 }
 
 export interface OperatorCollectionRequest extends CollectionRequest {

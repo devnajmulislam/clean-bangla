@@ -85,6 +85,14 @@ export interface CustomerDashboardStats {
   completedCount: number;
 }
 
+export interface CustomerAnalytics {
+  totalRequests: number;
+  completedRequests: number;
+  pendingPaymentCount: number;
+  totalCollectedWeight: number;
+  requestsByStatus: Array<{ status: string; count: number }>;
+}
+
 export interface MyRequestsResponse {
   success: boolean;
   message: string;

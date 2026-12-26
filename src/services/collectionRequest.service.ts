@@ -3,6 +3,7 @@ import type {
   CollectionRequest,
   CollectionRequestDetails,
   CreateCollectionRequestPayload,
+  CustomerAnalytics,
   MyRequestsResponse,
   PaymentStatus,
   RequestStatus,
@@ -168,6 +169,17 @@ export async function cancelMyRequest(
   );
   if (!response.data) {
     throw new Error("Failed to cancel collection request");
+  }
+  return response.data;
+}
+
+export async function getMyAnalytics(): Promise<CustomerAnalytics> {
+  const response = await apiFetch<ApiResponse<CustomerAnalytics>>(
+    "/collection-requests/my-analytics",
+    { method: "GET" },
+  );
+  if (!response.data) {
+    throw new Error("Failed to load customer analytics");
   }
   return response.data;
 }

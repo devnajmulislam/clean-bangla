@@ -85,17 +85,6 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Platform Modules</CardTitle>
-          <CardDescription>
-            Summary metrics for collection requests, waste categories, and
-            payments will appear here once those modules are implemented in
-            upcoming phases.
-          </CardDescription>
-        </CardHeader>
-      </Card>
     </div>
   );
 }

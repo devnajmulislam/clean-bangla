@@ -5,13 +5,16 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   Calendar,
   CheckCircle2,
   ClipboardList,
-  Clock,
+  CreditCard,
   Loader2,
   PlusCircle,
+  Scale,
 } from "lucide-react";
+import { StatusBarChart } from "@/components/analytics/AnalyticsCharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,11 +24,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { listMyRequests } from "@/services/collectionRequest.service";
+import {
+  getMyAnalytics,
+  listMyRequests,
+} from "@/services/collectionRequest.service";
+import { listMyNotifications } from "@/services/notification.service";
 import type {
   CollectionRequest,
-  CustomerDashboardStats,
+  CustomerAnalytics,
 } from "@/types/collectionRequest";
+import type { NotificationItem } from "@/types/notification";
 
 interface CustomerDashboardClientProps {
   customerName: string;
@@ -34,12 +42,9 @@ interface CustomerDashboardClientProps {
 export function CustomerDashboardClient({
   customerName,
 }: CustomerDashboardClientProps) {
-  const [stats, setStats] = useState<CustomerDashboardStats>({
-    totalRequests: 0,
-    requestedCount: 0,
-    completedCount: 0,
-  });
+  const [analytics, setAnalytics] = useState<CustomerAnalytics | null>(null);
   const [recentRequests, setRecentRequests] = useState<CollectionRequest[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -48,15 +53,20 @@ export function CustomerDashboardClient({
 
     async function loadDashboard() {
       try {
-        const res = await listMyRequests({
-          page: 1,
-          limit: 5,
-          sortBy: "createdAt",
-          sortOrder: "desc",
-        });
+        const [analyticsRes, reqRes, notifRes] = await Promise.all([
+          getMyAnalytics(),
+          listMyRequests({
+            page: 1,
+            limit: 5,
+            sortBy: "createdAt",
+            sortOrder: "desc",
+          }),
+          listMyNotifications(1, 5).catch(() => ({ data: [] as NotificationItem[] })),
+        ]);
         if (!active) return;
-        setStats(res.stats);
-        setRecentRequests(res.data);
+        setAnalytics(analyticsRes);
+        setRecentRequests(reqRes.data);
+        setNotifications(notifRes.data);
       } catch (err) {
         if (!active) return;
         setErrorMessage(
@@ -81,8 +91,8 @@ export function CustomerDashboardClient({
             Customer Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Welcome back, {customerName}. Track your waste pickup requests and
-            schedule new collections.
+            Welcome back, {customerName}. Track your waste pickup requests,
+            payments, and recycling progress.
           </p>
         </div>
         <Link href="/dashboard/request-pickup">
@@ -104,7 +114,7 @@ export function CustomerDashboardClient({
       )}
 
       {/* Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -114,7 +124,7 @@ export function CustomerDashboardClient({
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {isLoading ? "—" : stats.totalRequests}
+              {isLoading ? "—" : (analytics?.totalRequests ?? 0)}
             </div>
           </CardContent>
         </Card>
@@ -122,13 +132,13 @@ export function CustomerDashboardClient({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Requested
+              Pending Payment
             </CardTitle>
-            <Clock className="h-4 w-4 text-amber-600" />
+            <CreditCard className="h-4 w-4 text-amber-600" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {isLoading ? "—" : stats.requestedCount}
+              {isLoading ? "—" : (analytics?.pendingPaymentCount ?? 0)}
             </div>
           </CardContent>
         </Card>
@@ -142,8 +152,75 @@ export function CustomerDashboardClient({
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {isLoading ? "—" : stats.completedCount}
+              {isLoading ? "—" : (analytics?.completedRequests ?? 0)}
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Collected Weight
+            </CardTitle>
+            <Scale className="h-4 w-4 text-emerald-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {isLoading
+                ? "—"
+                : `${(analytics?.totalCollectedWeight ?? 0).toFixed(2)} kg`}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Status Breakdown & Notifications */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {analytics && (
+          <StatusBarChart
+            title="Your Requests by Status"
+            description="Status overview of your submitted pickups"
+            data={analytics.requestsByStatus}
+          />
+        )}
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Bell className="h-4 w-4 text-emerald-600" />
+              Recent Notifications
+            </CardTitle>
+            <CardDescription>
+              Updates on approvals, pickups, and payments.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Loading notifications...
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                No notifications yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`rounded-lg border p-3 text-sm ${
+                      n.isRead ? "bg-white" : "border-emerald-200 bg-emerald-50/50"
+                    }`}
+                  >
+                    <p className="font-medium text-slate-900">{n.title}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {n.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -208,7 +285,7 @@ export function CustomerDashboardClient({
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                      ৳{req.estimatedTotalFee.toFixed(2)}
+                      ৳{(req.finalTotalFee ?? req.estimatedTotalFee).toFixed(2)}
                     </span>
                     <Link href={`/dashboard/requests/${req.id}`}>
                       <Button variant="outline" size="sm">
