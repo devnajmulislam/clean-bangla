@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ClipboardList,
   LayoutDashboard,
   MapPin,
   Recycle,
@@ -15,6 +16,11 @@ const ADMIN_LINKS = [
     href: "/admin/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    href: "/admin/requests",
+    label: "Requests",
+    icon: ClipboardList,
   },
   {
     href: "/admin/operators",

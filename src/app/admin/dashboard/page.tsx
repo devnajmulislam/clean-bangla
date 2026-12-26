@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UserPlus, Users } from "lucide-react";
+import { ClipboardList, UserPlus, Users } from "lucide-react";
+import { AdminDashboardStatsClient } from "@/components/admin/AdminDashboardStatsClient";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,7 +29,26 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <AdminDashboardStatsClient />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <ClipboardList className="h-5 w-5 text-emerald-600" />
+              Collection Requests
+            </CardTitle>
+            <CardDescription>
+              Approve, reject, and assign operators to pickup requests.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/admin/requests">
+              <Button variant="outline">Manage Requests</Button>
+            </Link>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
