@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPathByRole } from "@/lib/roles";
 
@@ -105,6 +106,7 @@ export function Navbar({ initialUser }: NavbarProps) {
         <div className="hidden items-center gap-3 md:flex">
           {activeUser ? (
             <>
+              <NotificationBell userRole={activeUser.role} />
               <Link href={dashboardHref}>
                 <Button variant="ghost" size="sm" className="gap-1.5">
                   <LayoutDashboard className="h-4 w-4" />
@@ -153,18 +155,21 @@ export function Navbar({ initialUser }: NavbarProps) {
         </div>
 
         {/* Mobile menu toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent md:hidden"
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {activeUser && <NotificationBell userRole={activeUser.role} />}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
