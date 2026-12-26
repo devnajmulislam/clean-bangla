@@ -35,7 +35,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/webp",
   "image/avif",
 ]);
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
 
 interface CustomerProfileFormProps {
   title?: string;
@@ -117,7 +117,7 @@ export function CustomerProfileForm({
     }
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      setErrorMessage("Image file size must not exceed 5 MB.");
+      setErrorMessage("Image file size must not exceed 4 MB.");
       return;
     }
 
@@ -273,7 +273,7 @@ export function CustomerProfileForm({
                   className="sr-only"
                 />
                 <span className="text-xs text-muted-foreground">
-                  JPEG, PNG, WebP, or AVIF (max 5 MB)
+                  JPEG, PNG, WebP, or AVIF (max 4 MB)
                 </span>
               </div>
             </div>
