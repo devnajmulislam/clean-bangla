@@ -1,0 +1,363 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  MapPin,
+  XCircle,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  cancelMyRequest,
+  getMyRequestById,
+} from "@/services/collectionRequest.service";
+import type { CollectionRequestDetails } from "@/types/collectionRequest";
+
+const CANCELLABLE_STATUSES = new Set(["REQUESTED", "APPROVED", "SCHEDULED"]);
+
+interface RequestDetailsClientProps {
+  requestId: string;
+}
+
+export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
+  const [details, setDetails] = useState<CollectionRequestDetails | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchDetails() {
+      try {
+        const data = await getMyRequestById(requestId);
+        if (!active) return;
+        setDetails(data);
+      } catch (err) {
+        if (!active) return;
+        setErrorMessage(
+          err instanceof Error ? err.message : "Failed to load request.",
+        );
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    fetchDetails();
+    return () => {
+      active = false;
+    };
+  }, [requestId]);
+
+  const handleConfirmCancel = async () => {
+    if (!details) return;
+    setIsCancelling(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    try {
+      const updated = await cancelMyRequest(
+        details.id,
+        cancelReason.trim() || undefined,
+      );
+      setDetails(updated);
+      setCancelDialogOpen(false);
+      setCancelReason("");
+      setSuccessMessage("Collection request cancelled successfully.");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Failed to cancel request.",
+      );
+      setCancelDialogOpen(false);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        Loading request details...
+      </div>
+    );
+  }
+
+  if (!details) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <Link
+          href="/dashboard/requests"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to My Requests
+        </Link>
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{errorMessage ?? "Collection request not found."}</span>
+        </div>
+      </div>
+    );
+  }
+
+  const canCancel = CANCELLABLE_STATUSES.has(details.requestStatus);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <Link
+            href="/dashboard/requests"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to My Requests
+          </Link>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <h1 className="font-mono text-2xl font-bold">
+              {details.requestNumber}
+            </h1>
+            <Badge variant="secondary">{details.requestStatus}</Badge>
+            <Badge variant="outline">{details.paymentStatus}</Badge>
+          </div>
+        </div>
+
+        {canCancel && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setCancelDialogOpen(true)}
+            className="gap-1.5"
+          >
+            <XCircle className="h-4 w-4" />
+            Cancel Request
+          </Button>
+        )}
+      </div>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {successMessage && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MapPin className="h-4 w-4 text-emerald-600" />
+              Pickup Address
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1 text-sm">
+            <p>{details.pickupAddress.addressDetails}</p>
+            <p className="text-muted-foreground">
+              {details.pickupAddress.serviceAreaName},{" "}
+              {details.pickupAddress.city}, {details.pickupAddress.district}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Calendar className="h-4 w-4 text-emerald-600" />
+              Pickup Schedule
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1 text-sm">
+            <p>
+              {new Date(details.preferredPickupDate).toLocaleDateString()} ·{" "}
+              {details.preferredPickupTime}
+            </p>
+            {details.specialInstructions && (
+              <p className="text-xs text-muted-foreground">
+                Instructions: {details.specialInstructions}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Waste Items Snapshot */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Waste Categories &amp; Fees</CardTitle>
+          <CardDescription>
+            Prices are locked at the time of submission.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {details.wasteItems.map((item) => (
+            <div
+              key={item.categoryId}
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
+            >
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.categoryImage}
+                  alt={item.categoryName}
+                  className="h-12 w-12 rounded border border-border object-cover"
+                />
+                <div>
+                  <p className="font-medium">{item.categoryName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.estimatedWeight} kg × ৳{item.pricePerKg}/kg
+                  </p>
+                </div>
+              </div>
+              <span className="font-semibold">
+                ৳{item.estimatedFee.toFixed(2)}
+              </span>
+            </div>
+          ))}
+
+          <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold">
+            <span>
+              Total Estimated ({details.estimatedTotalWeight} kg)
+            </span>
+            <span className="text-emerald-700 dark:text-emerald-400">
+              ৳{details.estimatedTotalFee.toFixed(2)}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Status Timeline */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Clock className="h-4 w-4 text-emerald-600" />
+            Status History
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {details.statusHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No status history available.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {details.statusHistory.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-start justify-between gap-4 border-l-2 border-emerald-600 pl-4"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{entry.status}</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        by {entry.changedByRole}
+                      </span>
+                    </div>
+                    {entry.note && (
+                      <p className="text-sm text-muted-foreground">
+                        {entry.note}
+                      </p>
+                    )}
+                    {entry.location && (
+                      <p className="text-xs text-muted-foreground">
+                        Location: {entry.location}
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {new Date(entry.createdAt).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Cancel Confirmation Dialog */}
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel Pickup Request</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to cancel request{" "}
+              <strong className="font-mono">{details.requestNumber}</strong>?
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="cancel-reason">Reason (optional)</Label>
+            <Textarea
+              id="cancel-reason"
+              placeholder="Why are you cancelling this pickup?"
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              disabled={isCancelling}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCancelDialogOpen(false)}
+              disabled={isCancelling}
+            >
+              Keep Request
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmCancel}
+              disabled={isCancelling}
+            >
+              {isCancelling ? "Cancelling..." : "Confirm Cancel"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
