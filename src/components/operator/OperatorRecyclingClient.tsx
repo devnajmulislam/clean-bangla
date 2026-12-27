@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -21,26 +21,67 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  applyProcessedRequestToList,
+  buildRecyclingFormsForRequests,
+  createOperatorRecyclingController,
+  getRecyclingFormKey,
+  isCategoryProcessing,
+  isRequestProcessing,
+  reconcileRecyclingFormsAfterUpdate,
+  updateRecyclingFormField,
+  type CategoryRecyclingFormState,
+  type ProcessingByRequestMap,
+  type RecyclingFormsMap,
+} from "@/lib/operator-recycling";
+import {
   listOperatorRequests,
   processOperatorRecycling,
 } from "@/services/operatorRequest.service";
 import type { OperatorCollectionRequest } from "@/types/operatorRequest";
 
-interface CategoryFormState {
-  recyclableWeight: string;
-  nonRecyclableWeight: string;
-  recyclingCenter: string;
-  processingNotes: string;
-}
-
 export function OperatorRecyclingClient() {
   const [requests, setRequests] = useState<OperatorCollectionRequest[]>([]);
-  const [forms, setForms] = useState<Record<string, CategoryFormState>>({});
-  const [submittingKey, setSubmittingKey] = useState<string | null>(null);
+  const [forms, setForms] = useState<RecyclingFormsMap>({});
+  const [processingByRequest, setProcessingByRequest] =
+    useState<ProcessingByRequestMap>({});
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const controllerRef = useRef<ReturnType<
+    typeof createOperatorRecyclingController
+  > | null>(null);
+
+  useEffect(() => {
+    const controller = createOperatorRecyclingController(
+      processOperatorRecycling,
+      {
+        onLockChange: (requestId, categoryId) => {
+          setProcessingByRequest((prev) => {
+            if (categoryId === null) {
+              if (!(requestId in prev)) return prev;
+              const next = { ...prev };
+              delete next[requestId];
+              return next;
+            }
+            return { ...prev, [requestId]: categoryId };
+          });
+        },
+        onRequestUpdated: (updated) => {
+          setRequests((prev) => applyProcessedRequestToList(prev, updated));
+          setForms((prev) => reconcileRecyclingFormsAfterUpdate(prev, updated));
+        },
+        onErrorChange: setErrorMessage,
+        onSuccessChange: setSuccessMessage,
+      },
+    );
+    controllerRef.current = controller;
+
+    return () => {
+      controller.dispose();
+      controllerRef.current = null;
+    };
+  }, []);
 
   const reload = useCallback(() => {
     setIsLoading(true);
@@ -59,29 +100,7 @@ export function OperatorRecyclingClient() {
       .then((res) => {
         if (!active) return;
         setRequests(res.data);
-        setForms((prev) => {
-          const next = { ...prev };
-          for (const req of res.data) {
-            for (const item of req.wasteItems) {
-              const key = `${req.id}:${item.categoryId}`;
-              if (!next[key]) {
-                next[key] = {
-                  recyclableWeight:
-                    item.recyclableWeight !== null
-                      ? String(item.recyclableWeight)
-                      : String(item.actualWeight ?? 0),
-                  nonRecyclableWeight:
-                    item.nonRecyclableWeight !== null
-                      ? String(item.nonRecyclableWeight)
-                      : "0",
-                  recyclingCenter: item.recyclingCenter ?? "",
-                  processingNotes: item.processingNotes ?? "",
-                };
-              }
-            }
-          }
-          return next;
-        });
+        setForms((prev) => buildRecyclingFormsForRequests(res.data, prev));
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -102,21 +121,10 @@ export function OperatorRecyclingClient() {
 
   const updateField = (
     key: string,
-    field: keyof CategoryFormState,
+    field: keyof CategoryRecyclingFormState,
     value: string,
   ) => {
-    setForms((prev) => ({
-      ...prev,
-      [key]: {
-        ...(prev[key] ?? {
-          recyclableWeight: "0",
-          nonRecyclableWeight: "0",
-          recyclingCenter: "",
-          processingNotes: "",
-        }),
-        [field]: value,
-      },
-    }));
+    setForms((prev) => updateRecyclingFormField(prev, key, field, value));
   };
 
   const handleProcess = async (
@@ -124,73 +132,13 @@ export function OperatorRecyclingClient() {
     categoryId: string,
     actualWeight: number,
   ) => {
-    const key = `${request.id}:${categoryId}`;
-    const form = forms[key];
-    if (!form) return;
-
-    const recyclable = Number(form.recyclableWeight);
-    const nonRecyclable = Number(form.nonRecyclableWeight);
-
-    if (
-      Number.isNaN(recyclable) ||
-      Number.isNaN(nonRecyclable) ||
-      recyclable < 0 ||
-      nonRecyclable < 0
-    ) {
-      setErrorMessage(
-        "Recyclable and non-recyclable weights must be valid non-negative numbers.",
-      );
-      return;
-    }
-
-    if (Math.abs(recyclable + nonRecyclable - actualWeight) > 0.01) {
-      setErrorMessage(
-        `Recyclable (${recyclable} kg) + Non-Recyclable (${nonRecyclable} kg) must equal Actual Collected Weight (${actualWeight} kg).`,
-      );
-      return;
-    }
-
-    setSubmittingKey(key);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    try {
-      const updated = await processOperatorRecycling(request.id, {
-        wasteItems: [
-          {
-            categoryId,
-            recyclableWeight: recyclable,
-            nonRecyclableWeight: nonRecyclable,
-            ...(form.recyclingCenter.trim()
-              ? { recyclingCenter: form.recyclingCenter.trim() }
-              : {}),
-            ...(form.processingNotes.trim()
-              ? { processingNotes: form.processingNotes.trim() }
-              : {}),
-          },
-        ],
-      });
-
-      setRequests((prev) =>
-        updated.requestStatus === "COMPLETED"
-          ? prev.filter((r) => r.id !== updated.id)
-          : prev.map((r) => (r.id === updated.id ? updated : r)),
-      );
-
-      setSuccessMessage(
-        updated.requestStatus === "COMPLETED"
-          ? `All categories processed! Request ${updated.requestNumber} is now COMPLETED.`
-          : `Recycling record saved for ${updated.requestNumber}.`,
-      );
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Failed to save recycling processing record.",
-      );
-    } finally {
-      setSubmittingKey(null);
-    }
+    const key = getRecyclingFormKey(request.id, categoryId);
+    await controllerRef.current?.submitCategory({
+      request,
+      categoryId,
+      actualWeight,
+      form: forms[key],
+    });
   };
 
   return (
@@ -295,11 +243,19 @@ export function OperatorRecyclingClient() {
 
                 <CardContent className="space-y-4">
                   {req.wasteItems.map((item) => {
-                    const key = `${req.id}:${item.categoryId}`;
+                    const key = getRecyclingFormKey(req.id, item.categoryId);
                     const form = forms[key];
                     const actualWeight = item.actualWeight ?? 0;
                     const isProcessed = item.processingStatus === "PROCESSED";
-                    const isBusy = submittingKey === key;
+                    const isRequestBusy = isRequestProcessing(
+                      processingByRequest,
+                      req.id,
+                    );
+                    const isBusy = isCategoryProcessing(
+                      processingByRequest,
+                      req.id,
+                      item.categoryId,
+                    );
 
                     return (
                       <div
@@ -372,7 +328,7 @@ export function OperatorRecyclingClient() {
                                     e.target.value,
                                   )
                                 }
-                                disabled={isBusy}
+                                disabled={isRequestBusy}
                               />
                             </div>
                             <div className="space-y-1">
@@ -392,7 +348,7 @@ export function OperatorRecyclingClient() {
                                     e.target.value,
                                   )
                                 }
-                                disabled={isBusy}
+                                disabled={isRequestBusy}
                               />
                             </div>
                             <div className="space-y-1">
@@ -411,7 +367,7 @@ export function OperatorRecyclingClient() {
                                     e.target.value,
                                   )
                                 }
-                                disabled={isBusy}
+                                disabled={isRequestBusy}
                               />
                             </div>
                             <div className="space-y-1">
@@ -430,14 +386,14 @@ export function OperatorRecyclingClient() {
                                     e.target.value,
                                   )
                                 }
-                                disabled={isBusy}
+                                disabled={isRequestBusy}
                               />
                             </div>
                             <div className="sm:col-span-2 lg:col-span-4">
                               <Button
                                 type="button"
                                 size="sm"
-                                disabled={isBusy}
+                                disabled={isRequestBusy}
                                 onClick={() =>
                                   void handleProcess(
                                     req,
