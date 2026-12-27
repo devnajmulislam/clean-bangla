@@ -3,8 +3,18 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  ShieldCheck,
+  Truck,
+  User as UserIcon,
+} from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,9 +28,47 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { resolveLoginErrorMessage } from "@/lib/auth-errors";
+import type { DemoRoleCardMeta, DemoRoleKey } from "@/lib/demo-accounts";
+import { fetchDemoRoleCredentials } from "@/lib/demo-client";
 import { getDashboardPathByRole } from "@/lib/roles";
 
-export function LoginForm() {
+const DEFAULT_DEMO_ROLES: DemoRoleCardMeta[] = [
+  {
+    role: "ADMIN",
+    title: "Admin",
+    description: "Platform & demo request oversight",
+    available: false,
+  },
+  {
+    role: "OPERATOR",
+    title: "Operator",
+    description: "Pickup scheduling & recycling",
+    available: false,
+  },
+  {
+    role: "CUSTOMER",
+    title: "Customer",
+    description: "Pickup requests & payment tracking",
+    available: false,
+  },
+];
+
+function getRoleCardIcon(role: DemoRoleKey) {
+  switch (role) {
+    case "ADMIN":
+      return <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+    case "OPERATOR":
+      return <Truck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+    case "CUSTOMER":
+      return <UserIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+  }
+}
+
+interface LoginFormProps {
+  demoRoles?: DemoRoleCardMeta[];
+}
+
+export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -28,8 +76,43 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingDemoRole, setLoadingDemoRole] = useState<DemoRoleKey | null>(
+    null,
+  );
+  const [selectedDemoRole, setSelectedDemoRole] = useState<DemoRoleKey | null>(
+    null,
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const anyDemoAvailable = demoRoles.some((r) => r.available);
+
+  const handleDemoCardClick = async (card: DemoRoleCardMeta) => {
+    if (!card.available || isLoading || loadingDemoRole !== null) return;
+
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setLoadingDemoRole(card.role);
+
+    try {
+      const credentials = await fetchDemoRoleCredentials(card.role);
+      setEmail(credentials.email);
+      setPassword(credentials.password);
+      setSelectedDemoRole(card.role);
+      setSuccessMessage(
+        `${card.title} demo credentials filled. Review and click Sign In to continue.`,
+      );
+    } catch (err) {
+      setSelectedDemoRole(null);
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to load demo credentials for this role.",
+      );
+    } finally {
+      setLoadingDemoRole(null);
+    }
+  };
 
   const validate = (): string | null => {
     const trimmedEmail = email.trim();
@@ -88,7 +171,7 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-lg">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
         <CardDescription>
@@ -117,6 +200,72 @@ export function LoginForm() {
             </div>
           )}
 
+          {/* Role-Based Demo Access Cards */}
+          <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Demo Role Autofill
+              </p>
+              <span className="text-[11px] text-muted-foreground">
+                Fills credentials only — click Sign In manually
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {demoRoles.map((card) => {
+                const isSelected = selectedDemoRole === card.role;
+                const isCardLoading = loadingDemoRole === card.role;
+                return (
+                  <button
+                    key={card.role}
+                    type="button"
+                    disabled={
+                      !card.available ||
+                      isLoading ||
+                      loadingDemoRole !== null
+                    }
+                    onClick={() => {
+                      void handleDemoCardClick(card);
+                    }}
+                    className={`flex flex-col items-start gap-1 rounded-md border p-2.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/40 disabled:cursor-not-allowed disabled:opacity-60 ${
+                      isSelected
+                        ? "border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30"
+                        : "border-border bg-card hover:border-emerald-600/50 hover:bg-accent/50"
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        {isCardLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                        ) : (
+                          getRoleCardIcon(card.role)
+                        )}
+                        {card.title}
+                      </span>
+                      <Badge
+                        variant={card.available ? "secondary" : "outline"}
+                        className="px-1.5 py-0 text-[10px]"
+                      >
+                        {card.available ? "Fill" : "Off"}
+                      </Badge>
+                    </div>
+                    <span className="text-[11px] leading-tight text-muted-foreground">
+                      {card.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {!anyDemoAvailable && (
+              <p className="text-[11px] text-muted-foreground">
+                Demo autofill is disabled until dedicated server-side demo
+                accounts and environment variables are enabled by the
+                administrator.
+              </p>
+            )}
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -125,7 +274,10 @@ export function LoginForm() {
               placeholder="you@example.com"
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (selectedDemoRole) setSelectedDemoRole(null);
+              }}
               disabled={isLoading}
               required
             />
@@ -140,7 +292,10 @@ export function LoginForm() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (selectedDemoRole) setSelectedDemoRole(null);
+                }}
                 disabled={isLoading}
                 className="pr-10"
                 required
