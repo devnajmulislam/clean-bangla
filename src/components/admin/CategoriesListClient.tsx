@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { AdminPaginationControls } from "@/components/admin/AdminPaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAdminPaginatedList } from "@/hooks/useAdminPaginatedList";
+import {
+  resolvePaginationAfterDelete,
+  validateCategoryImageFile,
+} from "@/lib/admin-list";
 import {
   deleteWasteCategory,
   listAdminCategories,
@@ -40,33 +46,37 @@ import {
   updateWasteCategoryStatus,
   uploadCategoryImage,
 } from "@/services/wasteCategory.service";
-import type { PaginationMeta, WasteCategory } from "@/types/wasteCategory";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
+import type { WasteCategory } from "@/types/wasteCategory";
 
 export function CategoriesListClient() {
-  const [categories, setCategories] = useState<WasteCategory[]>([]);
-  const [meta, setMeta] = useState<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
-  });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "true" | "false">(
     "all",
   );
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const {
+    items: categories,
+    setItems: setCategories,
+    meta,
+    setMeta,
+    isLoading,
+    errorMessage,
+    setErrorMessage,
+    successMessage,
+    setSuccessMessage,
+    refresh,
+  } = useAdminPaginatedList({
+    query: {
+      search: search.trim() || undefined,
+      isActive: statusFilter === "all" ? undefined : statusFilter,
+      page,
+      limit: 10,
+    },
+    fetcher: listAdminCategories,
+    fallbackError: "Failed to load categories.",
+  });
 
   // Edit dialog state
   const [editing, setEditing] = useState<WasteCategory | null>(null);
@@ -84,35 +94,6 @@ export function CategoriesListClient() {
   // Delete confirmation dialog state
   const [deleting, setDeleting] = useState<WasteCategory | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function fetchCategories() {
-      try {
-        const res = await listAdminCategories({
-          search: search.trim() || undefined,
-          isActive: statusFilter === "all" ? undefined : statusFilter,
-          page,
-          limit: 10,
-        });
-        if (!active) return;
-        setCategories(res.data);
-        setMeta(res.meta);
-      } catch (err) {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error ? err.message : "Failed to load categories.",
-        );
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    fetchCategories();
-    return () => {
-      active = false;
-    };
-  }, [search, statusFilter, page]);
 
   const handleToggleStatus = async (cat: WasteCategory) => {
     setBusyId(cat.id);
@@ -148,14 +129,9 @@ export function CategoriesListClient() {
 
   const handleEditImageChange = async (file?: File) => {
     if (!file) return;
-    if (!ALLOWED_TYPES.has(file.type)) {
-      setErrorMessage(
-        "Invalid image format. Allowed: JPEG, PNG, WebP, or AVIF.",
-      );
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMessage("Image file size must not exceed 5 MB.");
+    const validationError = validateCategoryImageFile(file);
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 
@@ -234,9 +210,17 @@ export function CategoriesListClient() {
     setSuccessMessage(null);
     try {
       await deleteWasteCategory(deleting.id);
+      const { nextPage, nextMeta, shouldStepBack } =
+        resolvePaginationAfterDelete(categories.length, meta);
       setCategories((prev) => prev.filter((c) => c.id !== deleting.id));
+      setMeta(nextMeta);
       setSuccessMessage(`Category "${deleting.name}" deleted.`);
       setDeleting(null);
+      if (shouldStepBack) {
+        setPage(nextPage);
+      } else {
+        refresh();
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to delete category.",
@@ -429,32 +413,12 @@ export function CategoriesListClient() {
         </div>
       )}
 
-      {/* Pagination */}
-      {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-          <span className="text-muted-foreground">
-            Page {meta.page} of {meta.totalPages} ({meta.total} total)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <AdminPaginationControls
+        meta={meta}
+        page={page}
+        disabled={isLoading}
+        onPageChange={setPage}
+      />
 
       {/* Edit Dialog */}
       <Dialog
@@ -567,7 +531,11 @@ export function CategoriesListClient() {
       {/* Delete Confirmation Dialog */}
       <Dialog
         open={Boolean(deleting)}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(open) => {
+          if (!open && busyId !== deleting?.id) {
+            setDeleting(null);
+          }
+        }}
       >
         <DialogContent>
           <DialogHeader>
@@ -583,6 +551,7 @@ export function CategoriesListClient() {
               type="button"
               variant="outline"
               onClick={() => setDeleting(null)}
+              disabled={busyId === deleting?.id}
             >
               Cancel
             </Button>

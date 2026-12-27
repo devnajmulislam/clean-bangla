@@ -27,13 +27,7 @@ import {
   uploadCategoryImage,
 } from "@/services/wasteCategory.service";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
+import { validateCategoryImageFile } from "@/lib/admin-list";
 
 export function CreateCategoryForm() {
   const router = useRouter();
@@ -55,14 +49,9 @@ export function CreateCategoryForm() {
     if (!file) return;
     setErrorMessage(null);
 
-    if (!ALLOWED_TYPES.has(file.type)) {
-      setErrorMessage(
-        "Invalid image format. Allowed: JPEG, PNG, WebP, or AVIF.",
-      );
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMessage("Image file size must not exceed 5 MB.");
+    const validationError = validateCategoryImageFile(file);
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 

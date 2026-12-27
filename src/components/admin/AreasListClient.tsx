@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { AdminPaginationControls } from "@/components/admin/AdminPaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAdminPaginatedList } from "@/hooks/useAdminPaginatedList";
+import { resolvePaginationAfterDelete } from "@/lib/admin-list";
 import {
   deleteServiceArea,
   listAdminServiceAreas,
@@ -40,25 +43,36 @@ import {
   updateServiceAreaStatus,
 } from "@/services/serviceArea.service";
 import type { ServiceArea } from "@/types/serviceArea";
-import type { PaginationMeta } from "@/types/wasteCategory";
 
 export function AreasListClient() {
-  const [areas, setAreas] = useState<ServiceArea[]>([]);
-  const [meta, setMeta] = useState<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
-  });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "true" | "false">(
     "all",
   );
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const {
+    items: areas,
+    setItems: setAreas,
+    meta,
+    setMeta,
+    isLoading,
+    errorMessage,
+    setErrorMessage,
+    successMessage,
+    setSuccessMessage,
+    refresh,
+  } = useAdminPaginatedList({
+    query: {
+      search: search.trim() || undefined,
+      isActive: statusFilter === "all" ? undefined : statusFilter,
+      page,
+      limit: 10,
+    },
+    fetcher: listAdminServiceAreas,
+    fallbackError: "Failed to load service areas.",
+  });
 
   // Edit dialog state
   const [editing, setEditing] = useState<ServiceArea | null>(null);
@@ -71,35 +85,6 @@ export function AreasListClient() {
   // Delete confirmation dialog state
   const [deleting, setDeleting] = useState<ServiceArea | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function fetchAreas() {
-      try {
-        const res = await listAdminServiceAreas({
-          search: search.trim() || undefined,
-          isActive: statusFilter === "all" ? undefined : statusFilter,
-          page,
-          limit: 10,
-        });
-        if (!active) return;
-        setAreas(res.data);
-        setMeta(res.meta);
-      } catch (err) {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error ? err.message : "Failed to load service areas.",
-        );
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    fetchAreas();
-    return () => {
-      active = false;
-    };
-  }, [search, statusFilter, page]);
 
   const handleToggleStatus = async (area: ServiceArea) => {
     setBusyId(area.id);
@@ -179,9 +164,17 @@ export function AreasListClient() {
     setSuccessMessage(null);
     try {
       await deleteServiceArea(deleting.id);
+      const { nextPage, nextMeta, shouldStepBack } =
+        resolvePaginationAfterDelete(areas.length, meta);
       setAreas((prev) => prev.filter((a) => a.id !== deleting.id));
+      setMeta(nextMeta);
       setSuccessMessage(`Service area "${deleting.name}" deleted.`);
       setDeleting(null);
+      if (shouldStepBack) {
+        setPage(nextPage);
+      } else {
+        refresh();
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to delete service area.",
@@ -357,32 +350,12 @@ export function AreasListClient() {
         </div>
       )}
 
-      {/* Pagination */}
-      {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-          <span className="text-muted-foreground">
-            Page {meta.page} of {meta.totalPages} ({meta.total} total)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <AdminPaginationControls
+        meta={meta}
+        page={page}
+        disabled={isLoading}
+        onPageChange={setPage}
+      />
 
       {/* Edit Dialog */}
       <Dialog
@@ -465,7 +438,11 @@ export function AreasListClient() {
       {/* Delete Confirmation Dialog */}
       <Dialog
         open={Boolean(deleting)}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(open) => {
+          if (!open && busyId !== deleting?.id) {
+            setDeleting(null);
+          }
+        }}
       >
         <DialogContent>
           <DialogHeader>
@@ -482,6 +459,7 @@ export function AreasListClient() {
               type="button"
               variant="outline"
               onClick={() => setDeleting(null)}
+              disabled={busyId === deleting?.id}
             >
               Cancel
             </Button>

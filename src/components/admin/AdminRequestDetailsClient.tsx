@@ -41,7 +41,7 @@ import {
   reassignOperatorOnRequest,
   rejectAdminRequest,
 } from "@/services/adminRequest.service";
-import { listOperators } from "@/services/operator.service";
+import { listAllActiveOperators } from "@/services/operator.service";
 import type { AdminCollectionRequestDetails } from "@/types/adminRequest";
 import type { Operator } from "@/types/operator";
 
@@ -78,7 +78,7 @@ export function AdminRequestDetailsClient({
       try {
         const [reqData, opsData] = await Promise.all([
           getAdminRequestById(requestId),
-          listOperators(),
+          listAllActiveOperators(),
         ]);
         if (!active) return;
         setDetails(reqData);

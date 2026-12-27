@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Calendar, Loader2, Search, UserCheck } from "lucide-react";
+import { AdminPaginationControls } from "@/components/admin/AdminPaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAdminPaginatedList } from "@/hooks/useAdminPaginatedList";
 import { listAdminRequests } from "@/services/adminRequest.service";
-import type { AdminCollectionRequest } from "@/types/adminRequest";
 import type { PaymentStatus, RequestStatus } from "@/types/collectionRequest";
-import type { PaginationMeta } from "@/types/wasteCategory";
 
 const REQUEST_STATUS_OPTIONS: Array<"ALL" | RequestStatus> = [
   "ALL",
@@ -34,13 +34,6 @@ const PAYMENT_STATUS_OPTIONS: Array<"ALL" | PaymentStatus> = [
 ];
 
 export function AdminRequestsListClient() {
-  const [requests, setRequests] = useState<AdminCollectionRequest[]>([]);
-  const [meta, setMeta] = useState<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
-  });
   const [search, setSearch] = useState("");
   const [requestStatus, setRequestStatus] = useState<"ALL" | RequestStatus>(
     "ALL",
@@ -53,41 +46,25 @@ export function AdminRequestsListClient() {
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function fetchRequests() {
-      try {
-        const res = await listAdminRequests({
-          search: search.trim() || undefined,
-          requestStatus: requestStatus === "ALL" ? undefined : requestStatus,
-          paymentStatus: paymentStatus === "ALL" ? undefined : paymentStatus,
-          sortBy,
-          sortOrder,
-          page,
-          limit: 10,
-        });
-        if (!active) return;
-        setRequests(res.data);
-        setMeta(res.meta);
-      } catch (err) {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error ? err.message : "Failed to load requests.",
-        );
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    fetchRequests();
-    return () => {
-      active = false;
-    };
-  }, [search, requestStatus, paymentStatus, sortBy, sortOrder, page]);
+  const {
+    items: requests,
+    meta,
+    isLoading,
+    errorMessage,
+  } = useAdminPaginatedList({
+    query: {
+      search: search.trim() || undefined,
+      requestStatus: requestStatus === "ALL" ? undefined : requestStatus,
+      paymentStatus: paymentStatus === "ALL" ? undefined : paymentStatus,
+      sortBy,
+      sortOrder,
+      page,
+      limit: 10,
+    },
+    fetcher: listAdminRequests,
+    fallbackError: "Failed to load requests.",
+  });
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -157,6 +134,7 @@ export function AdminRequestsListClient() {
             ];
             setSortBy(sb);
             setSortOrder(so);
+            setPage(1);
           }}
           aria-label="Sort requests"
           className="h-10 rounded-md border border-input bg-background px-3 text-sm"
@@ -252,31 +230,12 @@ export function AdminRequestsListClient() {
         </CardContent>
       </Card>
 
-      {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-          <span className="text-muted-foreground">
-            Page {meta.page} of {meta.totalPages} ({meta.total} total)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <AdminPaginationControls
+        meta={meta}
+        page={page}
+        disabled={isLoading}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

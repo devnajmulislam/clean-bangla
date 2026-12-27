@@ -72,6 +72,11 @@ export function AdminDashboardStatsClient() {
 
   const handleApplyFilter = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (startDate && endDate && startDate > endDate) {
+      setIsLoading(false);
+      setErrorMessage("From Date cannot be later than To Date.");
+      return;
+    }
     setIsLoading(true);
     setErrorMessage(null);
     setAppliedRange({
@@ -145,12 +150,12 @@ export function AdminDashboardStatsClient() {
       {/* Date Filter Bar */}
       <form
         onSubmit={handleApplyFilter}
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4"
       >
         <div className="space-y-1">
           <label
             htmlFor="admin-start-date"
-            className="block text-xs font-medium text-slate-600"
+            className="block text-xs font-medium text-muted-foreground"
           >
             From Date
           </label>
@@ -159,13 +164,13 @@ export function AdminDashboardStatsClient() {
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
+            className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground dark:bg-input/30 dark:[color-scheme:dark]"
           />
         </div>
         <div className="space-y-1">
           <label
             htmlFor="admin-end-date"
-            className="block text-xs font-medium text-slate-600"
+            className="block text-xs font-medium text-muted-foreground"
           >
             To Date
           </label>
@@ -174,7 +179,7 @@ export function AdminDashboardStatsClient() {
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900"
+            className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground dark:bg-input/30 dark:[color-scheme:dark]"
           />
         </div>
         <Button type="submit" size="sm" variant="default">

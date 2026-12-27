@@ -1,3 +1,4 @@
+import { fetchAllPaginatedItems } from "@/lib/admin-list";
 import { apiFetch } from "@/services/api";
 import type {
   CreateOperatorPayload,
@@ -7,12 +8,45 @@ import type {
   UpdateOperatorPayload,
 } from "@/types/operator";
 import type { ApiResponse } from "@/types/user";
+import type { PaginatedResponse } from "@/types/wasteCategory";
 
-export async function listOperators(): Promise<Operator[]> {
-  const response = await apiFetch<ApiResponse<Operator[]>>("/operators", {
-    method: "GET",
-  });
-  return response.data ?? [];
+export interface ListOperatorsParams {
+  search?: string;
+  isActive?: "true" | "false";
+  page?: number;
+  limit?: number;
+  sortOrder?: "asc" | "desc";
+}
+
+export async function listOperators(
+  params: ListOperatorsParams = {},
+): Promise<PaginatedResponse<Operator>> {
+  const searchParams = new URLSearchParams();
+  if (params.search) searchParams.set("search", params.search);
+  if (params.isActive) searchParams.set("isActive", params.isActive);
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  if (params.sortOrder) searchParams.set("sortOrder", params.sortOrder);
+
+  const qs = searchParams.toString();
+  return apiFetch<PaginatedResponse<Operator>>(
+    `/operators${qs ? `?${qs}` : ""}`,
+    { method: "GET" },
+  );
+}
+
+/**
+ * Fetches every active operator across pages using the backend's max supported page size.
+ */
+export async function listAllActiveOperators(): Promise<Operator[]> {
+  return fetchAllPaginatedItems((page) =>
+    listOperators({
+      isActive: "true",
+      page,
+      limit: 100,
+      sortOrder: "asc",
+    }),
+  );
 }
 
 export async function getOperatorById(id: string): Promise<Operator> {

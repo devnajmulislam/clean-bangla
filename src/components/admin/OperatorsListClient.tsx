@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -8,10 +8,12 @@ import {
   Loader2,
   Pencil,
   Power,
+  Search,
   Trash2,
   UserPlus,
   X,
 } from "lucide-react";
+import { AdminPaginationControls } from "@/components/admin/AdminPaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,8 +23,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAdminPaginatedList } from "@/hooks/useAdminPaginatedList";
+import { resolvePaginationAfterDelete } from "@/lib/admin-list";
 import {
   deleteOperator,
   listOperators,
@@ -32,40 +44,42 @@ import {
 import type { Operator } from "@/types/operator";
 
 export function OperatorsListClient() {
-  const [operators, setOperators] = useState<Operator[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "true" | "false">(
+    "all",
+  );
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const [editingOperator, setEditingOperator] = useState<Operator | null>(null);
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [deleting, setDeleting] = useState<Operator | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function fetchInitialOperators() {
-      try {
-        const data = await listOperators();
-        if (!active) return;
-        setOperators(data);
-      } catch (err) {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error ? err.message : "Failed to load operators.",
-        );
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    fetchInitialOperators();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const {
+    items: operators,
+    setItems: setOperators,
+    meta,
+    setMeta,
+    isLoading,
+    errorMessage,
+    setErrorMessage,
+    successMessage,
+    setSuccessMessage,
+    refresh,
+  } = useAdminPaginatedList({
+    query: {
+      search: search.trim() || undefined,
+      isActive: statusFilter === "all" ? undefined : statusFilter,
+      page,
+      limit: 10,
+      sortOrder,
+    },
+    fetcher: listOperators,
+    fallbackError: "Failed to load operators.",
+  });
 
   const handleToggleStatus = async (op: Operator) => {
     setBusyId(op.id);
@@ -88,21 +102,32 @@ export function OperatorsListClient() {
     }
   };
 
-  const handleDelete = async (op: Operator) => {
-    setBusyId(op.id);
+  const handleConfirmDelete = async () => {
+    if (!deleting) return;
+    setBusyId(deleting.id);
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      await deleteOperator(op.id);
-      setOperators((prev) => prev.filter((item) => item.id !== op.id));
-      if (editingOperator?.id === op.id) {
+      await deleteOperator(deleting.id);
+      const { nextPage, nextMeta, shouldStepBack } =
+        resolvePaginationAfterDelete(operators.length, meta);
+      setOperators((prev) => prev.filter((item) => item.id !== deleting.id));
+      setMeta(nextMeta);
+      if (editingOperator?.id === deleting.id) {
         setEditingOperator(null);
       }
-      setSuccessMessage(`Operator ${op.name} deleted.`);
+      setSuccessMessage(`Operator ${deleting.name} deleted.`);
+      setDeleting(null);
+      if (shouldStepBack) {
+        setPage(nextPage);
+      } else {
+        refresh();
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to delete operator.",
       );
+      setDeleting(null);
     } finally {
       setBusyId(null);
     }
@@ -175,6 +200,59 @@ export function OperatorsListClient() {
             Create Operator
           </Button>
         </Link>
+      </div>
+
+      {/* Search, Filter & Sort */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name, email, or phone..."
+            value={search}
+            onChange={(e) => {
+              setPage(1);
+              setSearch(e.target.value);
+            }}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(["all", "true", "false"] as const).map((status) => (
+            <Button
+              key={status}
+              type="button"
+              size="sm"
+              variant={statusFilter === status ? "default" : "outline"}
+              onClick={() => {
+                setPage(1);
+                setStatusFilter(status);
+              }}
+              className={
+                statusFilter === status
+                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  : ""
+              }
+            >
+              {status === "all"
+                ? "All"
+                : status === "true"
+                  ? "Active"
+                  : "Inactive"}
+            </Button>
+          ))}
+          <select
+            value={sortOrder}
+            onChange={(e) => {
+              setPage(1);
+              setSortOrder(e.target.value as "desc" | "asc");
+            }}
+            aria-label="Sort operators"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+          >
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+          </select>
+        </div>
       </div>
 
       {errorMessage && (
@@ -270,7 +348,9 @@ export function OperatorsListClient() {
             </div>
           ) : operators.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              No operators found. Create your first operator to get started.
+              {search.trim() || statusFilter !== "all"
+                ? "No operators match your search or filter."
+                : "No operators found. Create your first operator to get started."}
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -332,7 +412,7 @@ export function OperatorsListClient() {
                       <Button
                         variant="destructive"
                         size="sm"
-                        onClick={() => handleDelete(op)}
+                        onClick={() => setDeleting(op)}
                         disabled={isBusy}
                         className="gap-1.5"
                       >
@@ -347,6 +427,52 @@ export function OperatorsListClient() {
           )}
         </CardContent>
       </Card>
+
+      <AdminPaginationControls
+        meta={meta}
+        page={page}
+        disabled={isLoading}
+        onPageChange={setPage}
+      />
+
+      <Dialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => {
+          if (!open && busyId !== deleting?.id) {
+            setDeleting(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Operator</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to permanently delete operator{" "}
+              <strong>{deleting?.name}</strong>? Operators assigned to
+              collection requests cannot be deleted and should be deactivated
+              instead.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleting(null)}
+              disabled={busyId === deleting?.id}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={busyId === deleting?.id}
+            >
+              {busyId === deleting?.id ? "Deleting..." : "Confirm Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
