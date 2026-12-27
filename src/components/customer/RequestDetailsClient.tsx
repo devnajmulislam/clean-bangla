@@ -154,6 +154,14 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to start payment.",
       );
+      if (details.paymentStatus === "PENDING") {
+        try {
+          const refreshed = await getMyRequestById(requestId);
+          setDetails(refreshed);
+        } catch {
+          // Keep original error message visible if refresh fails.
+        }
+      }
       setIsPaying(false);
     }
   };
@@ -201,7 +209,29 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
             </Button>
           )}
           {isPaymentPending && (
-            <Badge variant="secondary">Payment Attempt Pending</Badge>
+            <>
+              <Badge variant="secondary">Payment Attempt Pending</Badge>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePayNow}
+                disabled={isPaying}
+                className="gap-1.5"
+              >
+                {isPaying ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Checking status...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="h-4 w-4" />
+                    Check / Retry Payment
+                  </>
+                )}
+              </Button>
+            </>
           )}
           {canCancel && (
             <Button
