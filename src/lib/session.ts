@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
-import { auth, type Session } from "@/lib/auth";
+import { getAuthSession, type Session } from "@/lib/auth";
 
 export interface ServerSessionState {
   session: Session | null;
@@ -16,9 +16,7 @@ export const getServerSessionState = cache(
   async (): Promise<ServerSessionState> => {
     const requestHeaders = await headers();
     try {
-      const session = await auth.api.getSession({
-        headers: requestHeaders,
-      });
+      const session = await getAuthSession(requestHeaders);
       return { session, unavailable: false };
     } catch (error) {
       unstable_rethrow(error);

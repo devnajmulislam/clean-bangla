@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { resolveLoginErrorMessage } from "@/lib/auth-errors";
 import { getDashboardPathByRole } from "@/lib/roles";
 
 export function LoginForm() {
@@ -60,7 +61,7 @@ export function LoginForm() {
       });
 
       if (error) {
-        setErrorMessage(error.message ?? "Invalid email or password.");
+        setErrorMessage(resolveLoginErrorMessage(error));
         return;
       }
 
