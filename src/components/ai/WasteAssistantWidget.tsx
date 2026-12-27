@@ -155,10 +155,10 @@ export function WasteAssistantWidget() {
       {isOpen && (
         <section
           aria-label="CleanBangla AI Waste Assistant"
-          className="mb-3 flex h-[min(540px,calc(100vh-6rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          className="mb-3 flex h-[min(540px,calc(100vh-6rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-emerald-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-emerald-700 px-4 py-3 text-white dark:bg-emerald-800">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600">
                 <Bot className="h-4 w-4" />
@@ -195,7 +195,7 @@ export function WasteAssistantWidget() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-3">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-muted/30 px-4 py-3">
             {messages.map((entry) => {
               const isUser = entry.role === "user";
               return (
@@ -208,8 +208,8 @@ export function WasteAssistantWidget() {
                       isUser
                         ? "rounded-br-sm bg-emerald-700 text-white"
                         : entry.isError
-                          ? "rounded-bl-sm border border-red-200 bg-red-50 text-red-800"
-                          : "rounded-bl-sm border border-slate-200 bg-white text-slate-800 shadow-xs"
+                          ? "rounded-bl-sm border border-destructive/30 bg-destructive/10 text-destructive"
+                          : "rounded-bl-sm border border-border bg-card text-card-foreground shadow-xs"
                     }`}
                   >
                     <p>{entry.content}</p>
@@ -218,7 +218,7 @@ export function WasteAssistantWidget() {
                         type="button"
                         onClick={() => void submitMessage(entry.retryMessage!)}
                         disabled={isLoading}
-                        className="mt-2 inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-800 transition hover:bg-red-200 disabled:opacity-50"
+                        className="mt-2 inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-background px-2 py-1 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
                       >
                         <RotateCcw className="h-3 w-3" />
                         Retry
@@ -231,8 +231,8 @@ export function WasteAssistantWidget() {
 
             {showSuggestions && (
               <div className="space-y-1.5 pt-1">
-                <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   Suggested questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -241,7 +241,7 @@ export function WasteAssistantWidget() {
                       key={question}
                       type="button"
                       onClick={() => void submitMessage(question)}
-                      className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-left text-xs font-medium text-emerald-800 transition hover:bg-emerald-100"
+                      className="rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1 text-left text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
                     >
                       {question}
                     </button>
@@ -252,8 +252,8 @@ export function WasteAssistantWidget() {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-600 shadow-xs">
-                  <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-border bg-card px-3.5 py-2.5 text-sm text-muted-foreground shadow-xs">
+                  <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
                   <span>Thinking...</span>
                 </div>
               </div>
@@ -265,10 +265,12 @@ export function WasteAssistantWidget() {
           {/* Input */}
           <form
             onSubmit={handleSubmit}
-            className="border-t border-slate-200 bg-white p-3"
+            className="border-t border-border bg-card p-3"
           >
             {validationError && (
-              <p className="mb-1.5 text-xs text-red-600">{validationError}</p>
+              <p className="mb-1.5 text-xs text-destructive">
+                {validationError}
+              </p>
             )}
             <div className="flex items-center gap-2">
               <input
@@ -282,7 +284,7 @@ export function WasteAssistantWidget() {
                 maxLength={MAX_MESSAGE_LENGTH + 50}
                 placeholder="Ask about waste, recycling, or pickup..."
                 aria-label="Ask the Waste Assistant"
-                className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
               <button
                 type="submit"
@@ -293,7 +295,7 @@ export function WasteAssistantWidget() {
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-right text-[10px] text-slate-400">
+            <p className="mt-1.5 text-right text-[10px] text-muted-foreground">
               {input.trim().length}/{MAX_MESSAGE_LENGTH}
             </p>
           </form>
@@ -305,7 +307,7 @@ export function WasteAssistantWidget() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close Waste Assistant" : "Open Waste Assistant"}
-        className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+        className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 focus:ring-offset-background"
       >
         {isOpen ? (
           <>

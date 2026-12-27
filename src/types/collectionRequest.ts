@@ -94,8 +94,11 @@ export interface CustomerDashboardStats {
 
 export interface CustomerAnalytics {
   totalRequests: number;
+  pendingRequests: number;
+  scheduledPickups: number;
   completedRequests: number;
   pendingPaymentCount: number;
+  totalAmountPaid: number;
   totalCollectedWeight: number;
   requestsByStatus: Array<{ status: string; count: number }>;
 }
