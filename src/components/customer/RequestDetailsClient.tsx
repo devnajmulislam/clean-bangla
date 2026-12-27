@@ -9,8 +9,14 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  ExternalLink,
+  Image as ImageIcon,
   Loader2,
   MapPin,
+  PackageCheck,
+  Phone,
+  RefreshCw,
+  UserCheck,
   XCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -30,9 +36,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { RecyclingSummaryCard } from "@/components/shared/RecyclingSummaryCard";
+import {
+  formatCurrencyBdt,
+  formatValidDateTime,
+  formatWeightKg,
+  getValidProofImageUrl,
+  getVisibleRejectionReason,
+  normalizeNonEmptyText,
+  resolveAssignedOperatorView,
+  resolveRequestSummaryMetrics,
+  resolveWasteItemPricingView,
+} from "@/lib/customer-request-details";
 import {
   cancelMyRequest,
   getMyRequestById,
@@ -51,11 +68,13 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [isCancelling, setIsCancelling] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
+  const [failedProofUrl, setFailedProofUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -65,6 +84,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         const data = await getMyRequestById(requestId);
         if (!active) return;
         setDetails(data);
+        setErrorMessage(null);
       } catch (err) {
         if (!active) return;
         setErrorMessage(
@@ -75,11 +95,18 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
       }
     }
 
-    fetchDetails();
+    void fetchDetails();
     return () => {
       active = false;
     };
-  }, [requestId]);
+  }, [requestId, retryNonce]);
+
+  const handleRetry = () => {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setIsLoading(true);
+    setRetryNonce((prev) => prev + 1);
+  };
 
   const handleConfirmCancel = async () => {
     if (!details) return;
@@ -126,10 +153,22 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         </Link>
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+          className="flex flex-col gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{errorMessage ?? "Collection request not found."}</span>
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{errorMessage ?? "Collection request not found."}</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRetry}
+            className="w-fit shrink-0 gap-1.5 border-destructive/40 bg-background text-foreground hover:bg-muted"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Try Again
+          </Button>
         </div>
       </div>
     );
@@ -142,6 +181,20 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
   const isPaymentPending =
     details.requestStatus === "AWAITING_PAYMENT" &&
     details.paymentStatus === "PENDING";
+
+  const metrics = resolveRequestSummaryMetrics(details);
+  const operatorView = resolveAssignedOperatorView(details);
+  const visibleRejectionReason = getVisibleRejectionReason(details);
+  const collectionDateText = formatValidDateTime(details.collectionDate);
+  const collectionNotesText = normalizeNonEmptyText(details.collectionNotes);
+  const proofImageUrl = getValidProofImageUrl(details.collectionProofImage);
+  const proofImageFailed = Boolean(
+    proofImageUrl && failedProofUrl === proofImageUrl,
+  );
+  const specialInstructionsText = normalizeNonEmptyText(
+    details.specialInstructions,
+  );
+  const descriptionText = normalizeNonEmptyText(details.description);
 
   const handlePayNow = async () => {
     if (!details || isPaying) return;
@@ -203,7 +256,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               ) : (
                 <>
                   <CreditCard className="h-4 w-4" />
-                  Pay Now (৳{(details.finalTotalFee ?? details.estimatedTotalFee).toFixed(2)})
+                  Pay Now ({formatCurrencyBdt(metrics.primaryFeeValue)})
                 </>
               )}
             </Button>
@@ -267,7 +320,26 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {visibleRejectionReason && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <strong className="font-semibold">Rejection Reason: </strong>
+            <span>{visibleRejectionReason}</span>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={
+          operatorView
+            ? "grid gap-4 md:grid-cols-3"
+            : "grid gap-4 sm:grid-cols-2"
+        }
+      >
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -291,61 +363,220 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               Pickup Schedule
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1 text-sm">
+          <CardContent className="space-y-1.5 text-sm">
             <p>
               {new Date(details.preferredPickupDate).toLocaleDateString()} ·{" "}
               {details.preferredPickupTime}
             </p>
-            {details.specialInstructions && (
+            {specialInstructionsText && (
               <p className="text-xs text-muted-foreground">
-                Instructions: {details.specialInstructions}
+                Instructions: {specialInstructionsText}
+              </p>
+            )}
+            {descriptionText && (
+              <p className="text-xs text-muted-foreground">
+                Details: {descriptionText}
               </p>
             )}
           </CardContent>
         </Card>
+
+        {operatorView && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <UserCheck className="h-4 w-4 text-emerald-600" />
+                Assigned Operator
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5 text-sm">
+              <p className="font-medium">{operatorView.name}</p>
+              {operatorView.phone ? (
+                <a
+                  href={`tel:${operatorView.phone}`}
+                  className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Phone className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>{operatorView.phone}</span>
+                </a>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Phone number not provided
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
+
+      {/* Collection Details (shown once waste has been collected) */}
+      {metrics.collectionCompleted && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <PackageCheck className="h-4 w-4 text-emerald-600" />
+              Collection Details
+            </CardTitle>
+            <CardDescription>
+              Actual pickup measurements and verification recorded at your
+              address.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Actual Collection Date
+                </p>
+                <p className="mt-1 text-sm font-semibold">
+                  {collectionDateText ?? "Not recorded"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Actual Collected Weight
+                </p>
+                <p className="mt-1 text-sm font-semibold">
+                  {metrics.actualWeightText ?? "Not recorded"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Final Collection Fee
+                </p>
+                <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  {metrics.finalFeeText ?? "Not finalized"}
+                </p>
+              </div>
+            </div>
+
+            {collectionNotesText && (
+              <div className="rounded-md border border-border bg-muted/20 p-3 text-sm">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Collection Notes
+                </p>
+                <p className="mt-1 text-foreground">{collectionNotesText}</p>
+              </div>
+            )}
+
+            {proofImageUrl && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <ImageIcon className="h-3.5 w-3.5 text-emerald-600" />
+                    Collection Proof Photo
+                  </p>
+                  <a
+                    href={proofImageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  >
+                    Open full image
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                {proofImageFailed ? (
+                  <p className="rounded-md border border-border bg-muted/20 p-3 text-xs text-muted-foreground">
+                    Collection proof preview could not be loaded. Use the link
+                    above to view the image directly.
+                  </p>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={proofImageUrl}
+                    alt={`Collection proof for ${details.requestNumber}`}
+                    onError={() => setFailedProofUrl(proofImageUrl)}
+                    className="max-h-64 w-full max-w-sm rounded-md border border-border object-cover"
+                  />
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Waste Items Snapshot */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Waste Categories &amp; Fees</CardTitle>
+          <CardTitle className="text-base">
+            Waste Categories &amp; Fees
+          </CardTitle>
           <CardDescription>
-            Prices are locked at the time of submission.
+            {metrics.collectionCompleted
+              ? "Unit prices per kg were locked at submission. Actual collected weights and final fees are shown alongside your original estimate."
+              : "Prices per kg are locked at submission. Values shown are estimates until collection is completed."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {details.wasteItems.map((item) => (
-            <div
-              key={item.categoryId}
-              className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
-            >
-              <div className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.categoryImage}
-                  alt={item.categoryName}
-                  className="h-12 w-12 rounded border border-border object-cover"
-                />
-                <div>
-                  <p className="font-medium">{item.categoryName}</p>
+          {details.wasteItems.map((item) => {
+            const pricing = resolveWasteItemPricingView(
+              item,
+              metrics.collectionCompleted,
+            );
+            return (
+              <div
+                key={item.categoryId}
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
+              >
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.categoryImage}
+                    alt={item.categoryName}
+                    className="h-12 w-12 rounded border border-border object-cover"
+                  />
+                  <div>
+                    <p className="font-medium">{item.categoryName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {pricing.estimatedLine}
+                    </p>
+                    {pricing.actualWeightLine && (
+                      <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        {pricing.actualWeightLine}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold">{pricing.feeAmountText}</p>
                   <p className="text-xs text-muted-foreground">
-                    {item.estimatedWeight} kg × ৳{item.pricePerKg}/kg
+                    {pricing.feeLabel}
                   </p>
+                  {pricing.estimatedFeeHintText && (
+                    <p className="text-xs text-muted-foreground">
+                      {pricing.estimatedFeeHintText}
+                    </p>
+                  )}
                 </div>
               </div>
-              <span className="font-semibold">
-                ৳{item.estimatedFee.toFixed(2)}
+            );
+          })}
+
+          <div className="space-y-2 border-t border-border pt-3 text-sm">
+            <div className="flex flex-wrap justify-between gap-2 text-muted-foreground">
+              <span>
+                Total Estimated Weight (
+                {formatWeightKg(details.estimatedTotalWeight)})
+              </span>
+              <span className="font-medium text-foreground">
+                Estimated Fee: {formatCurrencyBdt(details.estimatedTotalFee)}
               </span>
             </div>
-          ))}
 
-          <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold">
-            <span>
-              Total Estimated ({details.estimatedTotalWeight} kg)
-            </span>
-            <span className="text-emerald-700 dark:text-emerald-400">
-              ৳{details.estimatedTotalFee.toFixed(2)}
-            </span>
+            {metrics.collectionCompleted && (
+              <div className="flex flex-wrap justify-between gap-2 font-semibold">
+                <span>
+                  Actual Collected Weight:{" "}
+                  {metrics.actualWeightText ?? "Not recorded"}
+                </span>
+                <span className="text-emerald-700 dark:text-emerald-400">
+                  {metrics.finalFeeText
+                    ? `Final Total Fee: ${metrics.finalFeeText}`
+                    : "Final Total Fee: Not finalized"}
+                </span>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -374,10 +605,10 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               {details.statusHistory.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-start justify-between gap-4 border-l-2 border-emerald-600 pl-4"
+                  className="flex flex-col gap-1.5 border-l-2 border-emerald-600 pl-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                 >
                   <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">{entry.status}</Badge>
                       <span className="text-xs text-muted-foreground">
                         by {entry.changedByRole}

@@ -75,7 +75,14 @@ export interface CollectionRequest {
   updatedAt: string;
 }
 
+export interface CustomerOperatorSummary {
+  id: string;
+  name: string;
+  phone: string | null;
+}
+
 export interface CollectionRequestDetails extends CollectionRequest {
+  assignedOperator?: CustomerOperatorSummary | null;
   statusHistory: RequestStatusHistoryItem[];
 }
 
