@@ -5,7 +5,7 @@ const globalForMongo = globalThis as unknown as {
 };
 
 function getMongoUri(): string {
-  const uri = process.env.MONGODB_URI;
+  const uri = process.env.MONGODB_URI?.trim();
   if (uri) {
     return uri;
   }
@@ -21,7 +21,8 @@ function getMongoUri(): string {
 export const mongoClient: MongoClient =
   globalForMongo.mongoClient ?? new MongoClient(getMongoUri());
 
-if (process.env.NODE_ENV !== "production") {
+// Cache MongoClient across warm invocations in both development and production serverless runtimes.
+if (process.env.NEXT_PHASE !== "phase-production-build") {
   globalForMongo.mongoClient = mongoClient;
 }
 

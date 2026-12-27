@@ -2,14 +2,18 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { CustomerSidebar } from "@/components/customer/CustomerSidebar";
 import { getDashboardPathByRole } from "@/lib/roles";
-import { getServerSession } from "@/lib/session";
+import { getServerSessionState } from "@/lib/session";
 
 export default async function CustomerDashboardLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession();
+  const { session, unavailable } = await getServerSessionState();
+
+  if (unavailable) {
+    throw new Error("Authentication service is temporarily unavailable.");
+  }
 
   if (!session?.user) {
     redirect("/login?callbackUrl=/dashboard");

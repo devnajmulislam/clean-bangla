@@ -2,14 +2,18 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { OperatorSidebar } from "@/components/operator/OperatorSidebar";
 import { getDashboardPathByRole } from "@/lib/roles";
-import { getServerSession } from "@/lib/session";
+import { getServerSessionState } from "@/lib/session";
 
 export default async function OperatorLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession();
+  const { session, unavailable } = await getServerSessionState();
+
+  if (unavailable) {
+    throw new Error("Authentication service is temporarily unavailable.");
+  }
 
   if (!session?.user) {
     redirect("/login?callbackUrl=/operator/dashboard");
