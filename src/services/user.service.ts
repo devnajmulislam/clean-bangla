@@ -1,12 +1,9 @@
-import { apiFetch, getAuthToken } from "@/services/api";
+import { apiFetch, apiUpload } from "@/services/api";
 import type {
   ApiResponse,
   UpdateProfilePayload,
   UserProfile,
 } from "@/types/user";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 
 export async function getMyProfile(): Promise<UserProfile> {
   const response = await apiFetch<ApiResponse<UserProfile>>("/users/me", {
@@ -35,25 +32,13 @@ export async function updateMyProfile(
   return response.data;
 }
 
-export async function uploadMyAvatar(file: File): Promise<UserProfile> {
-  const token = await getAuthToken();
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch(`${API_BASE_URL}/users/me/avatar`, {
+export async function uploadMyAvatar(
+  file: File,
+  rawBaseUrl?: string,
+): Promise<UserProfile> {
+  return apiUpload<UserProfile>("/users/me/avatar", file, {
     method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
+    fallbackMessage: "Failed to upload profile image",
+    rawBaseUrl,
   });
-
-  const payload = (await response.json().catch(() => ({}))) as ApiResponse<
-    UserProfile
-  >;
-  if (!response.ok || !payload.data) {
-    throw new Error(payload.message ?? "Failed to upload profile image");
-  }
-
-  return payload.data;
 }

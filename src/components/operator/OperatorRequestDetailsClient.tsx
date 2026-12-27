@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -36,6 +36,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { OperatorRecyclingCard } from "@/components/operator/OperatorRecyclingCard";
+import { validateImageFile } from "@/lib/image-validation";
+import {
+  calculateCollectionPreviewTotals,
+  createCollectionSubmissionCoordinator,
+  createScheduleDialogController,
+  parseCollectionWeights,
+  resolveCollectionProofPayload,
+  type CollectionConfirmState,
+} from "@/lib/operator-collection";
 import {
   getOperatorRequestById,
   recordOperatorCollection,
@@ -49,14 +58,6 @@ const PICKUP_TIME_SLOTS = [
   "12:00 PM - 03:00 PM",
   "03:00 PM - 06:00 PM",
 ];
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
 
 function getTodayDateString(): string {
   const now = new Date();
@@ -84,19 +85,59 @@ export function OperatorRequestDetailsClient({
   const [scheduledDate, setScheduledDate] = useState(getTodayDateString());
   const [scheduledTime, setScheduledTime] = useState(PICKUP_TIME_SLOTS[0]);
   const [scheduleNote, setScheduleNote] = useState("");
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [isScheduling, setIsScheduling] = useState(false);
 
-  // Collection form state
+  // Collection form & confirmation state
   const [actualWeights, setActualWeights] = useState<Record<string, string>>(
     {},
   );
   const [collectionNotes, setCollectionNotes] = useState("");
   const [proofImageUrl, setProofImageUrl] = useState("");
+  const [uploadedProofUrl, setUploadedProofUrl] = useState("");
   const [proofPublicId, setProofPublicId] = useState<string | undefined>(
     undefined,
   );
   const [isUploadingProof, setIsUploadingProof] = useState(false);
+  const [collectConfirmState, setCollectConfirmState] =
+    useState<CollectionConfirmState | null>(null);
+  const [collectDialogError, setCollectDialogError] = useState<string | null>(
+    null,
+  );
   const [isCollecting, setIsCollecting] = useState(false);
+  const scheduleControllerRef = useRef<ReturnType<
+    typeof createScheduleDialogController
+  > | null>(null);
+  const collectCoordinatorRef = useRef<ReturnType<
+    typeof createCollectionSubmissionCoordinator
+  > | null>(null);
+
+  useEffect(() => {
+    scheduleControllerRef.current = createScheduleDialogController(
+      scheduleOperatorPickup,
+      {
+        onOpenChange: setScheduleOpen,
+        onErrorChange: setScheduleError,
+        onSubmittingChange: setIsScheduling,
+        onScheduled: (updated) => {
+          setDetails(updated);
+          setScheduleNote("");
+          setSuccessMessage("Pickup scheduled successfully.");
+        },
+      },
+    );
+
+    collectCoordinatorRef.current = createCollectionSubmissionCoordinator(
+      async (reqId, payload) => {
+        const updated = await recordOperatorCollection(reqId, payload);
+        setDetails(updated);
+        setCollectConfirmState(null);
+        setSuccessMessage(
+          `Collection recorded! Final fee calculated by server: ৳${(updated.finalTotalFee ?? 0).toFixed(2)}. Status is now AWAITING_PAYMENT.`,
+        );
+      },
+    );
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -144,46 +185,23 @@ export function OperatorRequestDetailsClient({
   const handleScheduleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!details) return;
-
-    if (!scheduledDate || scheduledDate < getTodayDateString()) {
-      setErrorMessage("Scheduled date cannot be in the past.");
-      return;
-    }
-
-    setIsScheduling(true);
-    setErrorMessage(null);
     setSuccessMessage(null);
-    try {
-      const updated = await scheduleOperatorPickup(details.id, {
-        scheduledDate,
-        scheduledTime,
-        ...(scheduleNote.trim() ? { note: scheduleNote.trim() } : {}),
-      });
-      setDetails(updated);
-      setScheduleOpen(false);
-      setScheduleNote("");
-      setSuccessMessage("Pickup scheduled successfully.");
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to schedule pickup.",
-      );
-    } finally {
-      setIsScheduling(false);
-    }
+    await scheduleControllerRef.current?.submit({
+      requestId: details.id,
+      scheduledDate,
+      todayDate: getTodayDateString(),
+      scheduledTime,
+      note: scheduleNote,
+    });
   };
 
   const handleProofUpload = async (file?: File) => {
     if (!file) return;
     setErrorMessage(null);
 
-    if (!ALLOWED_TYPES.has(file.type)) {
-      setErrorMessage(
-        "Invalid image format. Allowed: JPEG, PNG, WebP, or AVIF.",
-      );
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMessage("Image file size must not exceed 5 MB.");
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 
@@ -191,6 +209,7 @@ export function OperatorRequestDetailsClient({
     try {
       const uploaded = await uploadCollectionProofImage(file);
       setProofImageUrl(uploaded.url);
+      setUploadedProofUrl(uploaded.url);
       setProofPublicId(uploaded.publicId);
     } catch (err) {
       setErrorMessage(
@@ -201,47 +220,55 @@ export function OperatorRequestDetailsClient({
     }
   };
 
-  const handleRecordCollection = async (e: FormEvent<HTMLFormElement>) => {
+  const handleRecordCollection = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!details) return;
 
     setErrorMessage(null);
     setSuccessMessage(null);
+    setCollectDialogError(null);
 
-    const parsedItems: Array<{ categoryId: string; actualWeight: number }> = [];
-    for (const item of details.wasteItems) {
-      const raw = actualWeights[item.categoryId];
-      const num = Number(raw);
-      if (raw === undefined || raw.trim() === "" || !Number.isFinite(num) || num < 0) {
-        setErrorMessage(
-          `Please enter a valid non-negative actual weight for ${item.categoryName}.`,
-        );
-        return;
-      }
-      parsedItems.push({
-        categoryId: item.categoryId,
-        actualWeight: num,
-      });
+    const parsed = parseCollectionWeights(details.wasteItems, actualWeights);
+    if (!parsed.ok) {
+      setErrorMessage(parsed.error);
+      return;
     }
 
-    setIsCollecting(true);
-    try {
-      const updated = await recordOperatorCollection(details.id, {
-        wasteItems: parsedItems,
+    const proofPayload = resolveCollectionProofPayload(
+      proofImageUrl,
+      uploadedProofUrl,
+      proofPublicId,
+    );
+
+    setCollectConfirmState({
+      summary: parsed.summary,
+      payload: {
+        wasteItems: parsed.wasteItems,
         ...(collectionNotes.trim()
           ? { collectionNotes: collectionNotes.trim() }
           : {}),
-        ...(proofImageUrl.trim()
-          ? { collectionProofImage: proofImageUrl.trim() }
-          : {}),
-        ...(proofPublicId ? { collectionProofPublicId: proofPublicId } : {}),
-      });
-      setDetails(updated);
-      setSuccessMessage(
-        `Collection recorded! Final fee calculated by server: ৳${(updated.finalTotalFee ?? 0).toFixed(2)}. Status is now AWAITING_PAYMENT.`,
+        ...proofPayload,
+      },
+    });
+  };
+
+  const handleConfirmCollection = async () => {
+    if (!details || !collectConfirmState || !collectCoordinatorRef.current) {
+      return;
+    }
+
+    setIsCollecting(true);
+    setCollectDialogError(null);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      await collectCoordinatorRef.current.confirmAndSubmit(
+        details.id,
+        collectConfirmState.payload,
       );
     } catch (err) {
-      setErrorMessage(
+      setCollectDialogError(
         err instanceof Error ? err.message : "Failed to record collection.",
       );
     } finally {
@@ -279,18 +306,10 @@ export function OperatorRequestDetailsClient({
     );
   }
 
-  // Preview totals for SCHEDULED collection form
-  const previewTotals = details.wasteItems.reduce(
-    (acc, item) => {
-      const w = Number(actualWeights[item.categoryId]);
-      const validW = Number.isFinite(w) && w >= 0 ? w : 0;
-      const fee = Number((validW * item.pricePerKg).toFixed(2));
-      return {
-        weight: Number((acc.weight + validW).toFixed(2)),
-        fee: Number((acc.fee + fee).toFixed(2)),
-      };
-    },
-    { weight: 0, fee: 0 },
+  // Preview totals matching backend 2-decimal precision
+  const previewSummary = calculateCollectionPreviewTotals(
+    details.wasteItems,
+    actualWeights,
   );
 
   return (
@@ -318,7 +337,7 @@ export function OperatorRequestDetailsClient({
             type="button"
             onClick={() => {
               setErrorMessage(null);
-              setScheduleOpen(true);
+              scheduleControllerRef.current?.open();
             }}
             className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
           >
@@ -414,9 +433,12 @@ export function OperatorRequestDetailsClient({
               <div className="divide-y divide-border rounded-md border border-border">
                 {details.wasteItems.map((item) => {
                   const raw = actualWeights[item.categoryId] ?? "";
-                  const w = Number(raw);
-                  const validW = Number.isFinite(w) && w >= 0 ? w : 0;
-                  const itemFeePreview = (validW * item.pricePerKg).toFixed(2);
+                  const previewItem = previewSummary.items.find(
+                    (p) => p.categoryId === item.categoryId,
+                  );
+                  const itemFeePreview = (previewItem?.feePreview ?? 0).toFixed(
+                    2,
+                  );
 
                   return (
                     <div
@@ -442,7 +464,7 @@ export function OperatorRequestDetailsClient({
                           <Input
                             id={`weight-${item.categoryId}`}
                             type="number"
-                            step="0.1"
+                            step="0.01"
                             min="0"
                             value={raw}
                             onChange={(e) =>
@@ -472,10 +494,11 @@ export function OperatorRequestDetailsClient({
 
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 p-4 text-sm font-semibold">
                 <span>
-                  Preview Total Weight: {previewTotals.weight} kg
+                  Preview Total Weight: {previewSummary.totalWeight.toFixed(2)}{" "}
+                  kg
                 </span>
                 <span className="text-emerald-700 dark:text-emerald-400">
-                  Estimated Final Fee: ৳{previewTotals.fee.toFixed(2)}
+                  Estimated Final Fee: ৳{previewSummary.totalFee.toFixed(2)}
                 </span>
               </div>
 
@@ -502,7 +525,14 @@ export function OperatorRequestDetailsClient({
                     type="url"
                     placeholder="Upload proof photo or paste image URL"
                     value={proofImageUrl}
-                    onChange={(e) => setProofImageUrl(e.target.value)}
+                    onChange={(e) => {
+                      const nextUrl = e.target.value;
+                      setProofImageUrl(nextUrl);
+                      if (nextUrl.trim() !== uploadedProofUrl) {
+                        setProofPublicId(undefined);
+                        setUploadedProofUrl("");
+                      }
+                    }}
                     disabled={isCollecting || isUploadingProof}
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
@@ -513,10 +543,17 @@ export function OperatorRequestDetailsClient({
                       accept="image/jpeg,image/png,image/webp,image/avif"
                       className="hidden"
                       disabled={isCollecting || isUploadingProof}
-                      onChange={(e) => handleProofUpload(e.target.files?.[0])}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        void handleProofUpload(file);
+                      }}
                     />
                   </label>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  Allowed: JPEG, PNG, WebP, or AVIF (max 4 MB).
+                </p>
               </div>
             </CardContent>
 
@@ -646,7 +683,14 @@ export function OperatorRequestDetailsClient({
       </Card>
 
       {/* Schedule Pickup Dialog */}
-      <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
+      <Dialog
+        open={scheduleOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            scheduleControllerRef.current?.close();
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Schedule Pickup</DialogTitle>
@@ -656,6 +700,16 @@ export function OperatorRequestDetailsClient({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleScheduleSubmit} className="space-y-4">
+            {scheduleError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{scheduleError}</span>
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="sched-date">Scheduled Date</Label>
               <Input
@@ -676,7 +730,7 @@ export function OperatorRequestDetailsClient({
                 value={scheduledTime}
                 onChange={(e) => setScheduledTime(e.target.value)}
                 disabled={isScheduling}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
               >
                 {PICKUP_TIME_SLOTS.map((slot) => (
                   <option key={slot} value={slot}>
@@ -701,7 +755,7 @@ export function OperatorRequestDetailsClient({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setScheduleOpen(false)}
+                onClick={() => scheduleControllerRef.current?.close()}
                 disabled={isScheduling}
               >
                 Cancel
@@ -715,6 +769,103 @@ export function OperatorRequestDetailsClient({
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Collection Confirmation Dialog */}
+      <Dialog
+        open={Boolean(collectConfirmState)}
+        onOpenChange={(open) => {
+          if (!open && !isCollecting) {
+            setCollectDialogError(null);
+            setCollectConfirmState(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Confirm Final Collection Weights</DialogTitle>
+            <DialogDescription>
+              Confirming submits the final collection record and moves{" "}
+              <strong className="font-mono">{details.requestNumber}</strong> to{" "}
+              <strong>AWAITING_PAYMENT</strong>. The server calculates and
+              locks the authoritative fee from category rates.
+            </DialogDescription>
+          </DialogHeader>
+
+          {collectConfirmState && (
+            <div className="space-y-4">
+              {collectDialogError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{collectDialogError}</span>
+                </div>
+              )}
+
+              <div className="divide-y divide-border rounded-md border border-border">
+                {collectConfirmState.summary.items.map((item) => (
+                  <div
+                    key={item.categoryId}
+                    className="flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                  >
+                    <div>
+                      <p className="font-medium">{item.categoryName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {item.actualWeight.toFixed(2)} kg × ৳
+                        {item.pricePerKg.toFixed(2)}/kg
+                      </p>
+                    </div>
+                    <span className="font-semibold">
+                      ৳{item.feePreview.toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2.5 text-sm font-semibold">
+                <span>
+                  Total Weight:{" "}
+                  {collectConfirmState.summary.totalWeight.toFixed(2)} kg
+                </span>
+                <span className="text-emerald-700 dark:text-emerald-400">
+                  Server Fee Est.: ৳
+                  {collectConfirmState.summary.totalFee.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setCollectDialogError(null);
+                setCollectConfirmState(null);
+              }}
+              disabled={isCollecting}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={handleConfirmCollection}
+              disabled={isCollecting}
+              className="bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              {isCollecting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                "Confirm & Finalize Collection"
+              )}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

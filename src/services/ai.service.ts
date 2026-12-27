@@ -1,5 +1,4 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+import { buildApiUrl } from "@/services/api";
 
 export interface AiChatMessage {
   role: "user" | "assistant";
@@ -10,7 +9,7 @@ export async function sendWasteAssistantMessage(
   message: string,
   history: AiChatMessage[] = [],
 ): Promise<{ reply: string; model: string }> {
-  const response = await fetch(`${API_BASE_URL}/ai/chat`, {
+  const response = await fetch(buildApiUrl("/ai/chat"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

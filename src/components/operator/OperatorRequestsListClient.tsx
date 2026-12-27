@@ -1,79 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Calendar, Loader2, MapPin, Search } from "lucide-react";
+import { PaginationControls } from "@/components/common/PaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { usePaginatedList } from "@/hooks/usePaginatedList";
+import {
+  applyOperatorFilterChange,
+  buildOperatorRequestsQuery,
+  INITIAL_OPERATOR_REQUEST_FILTERS,
+  OPERATOR_PAYMENT_STATUS_OPTIONS,
+  OPERATOR_REQUEST_STATUS_OPTIONS,
+} from "@/lib/operator-requests";
 import { listOperatorRequests } from "@/services/operatorRequest.service";
-import type { RequestStatus } from "@/types/collectionRequest";
-import type { OperatorCollectionRequest } from "@/types/operatorRequest";
-import type { PaginationMeta } from "@/types/wasteCategory";
-
-const STATUS_OPTIONS: Array<"ALL" | RequestStatus> = [
-  "ALL",
-  "APPROVED",
-  "SCHEDULED",
-  "AWAITING_PAYMENT",
-  "PAID",
-  "COMPLETED",
-];
+import type { PaymentStatus, RequestStatus } from "@/types/collectionRequest";
 
 export function OperatorRequestsListClient() {
-  const [requests, setRequests] = useState<OperatorCollectionRequest[]>([]);
-  const [meta, setMeta] = useState<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
+  const [filters, setFilters] = useState(INITIAL_OPERATOR_REQUEST_FILTERS);
+
+  const {
+    items: requests,
+    meta,
+    isLoading,
+    errorMessage,
+  } = usePaginatedList({
+    query: buildOperatorRequestsQuery(filters, 10),
+    fetcher: listOperatorRequests,
+    fallbackError: "Failed to load assigned requests.",
   });
-  const [search, setSearch] = useState("");
-  const [requestStatus, setRequestStatus] = useState<"ALL" | RequestStatus>(
-    "ALL",
-  );
-  const [sortBy, setSortBy] = useState<"createdAt" | "preferredPickupDate">(
-    "preferredPickupDate",
-  );
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    async function fetchRequests() {
-      try {
-        const res = await listOperatorRequests({
-          search: search.trim() || undefined,
-          requestStatus: requestStatus === "ALL" ? undefined : requestStatus,
-          sortBy,
-          sortOrder,
-          page,
-          limit: 10,
-        });
-        if (!active) return;
-        setRequests(res.data);
-        setMeta(res.meta);
-      } catch (err) {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : "Failed to load assigned requests.",
-        );
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    }
-
-    fetchRequests();
-    return () => {
-      active = false;
-    };
-  }, [search, requestStatus, sortBy, sortOrder, page]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -88,30 +46,34 @@ export function OperatorRequestsListClient() {
       </div>
 
       {/* Search, Filter, Sort */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by request number..."
-            value={search}
-            onChange={(e) => {
-              setPage(1);
-              setSearch(e.target.value);
-            }}
+            value={filters.search}
+            onChange={(e) =>
+              setFilters((prev) =>
+                applyOperatorFilterChange(prev, { search: e.target.value }),
+              )
+            }
             className="pl-9"
           />
         </div>
 
         <select
-          value={requestStatus}
-          onChange={(e) => {
-            setPage(1);
-            setRequestStatus(e.target.value as "ALL" | RequestStatus);
-          }}
+          value={filters.requestStatus}
+          onChange={(e) =>
+            setFilters((prev) =>
+              applyOperatorFilterChange(prev, {
+                requestStatus: e.target.value as "ALL" | RequestStatus,
+              }),
+            )
+          }
           aria-label="Filter by request status"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
         >
-          {STATUS_OPTIONS.map((st) => (
+          {OPERATOR_REQUEST_STATUS_OPTIONS.map((st) => (
             <option key={st} value={st}>
               {st === "ALL" ? "All Statuses" : st}
             </option>
@@ -119,17 +81,37 @@ export function OperatorRequestsListClient() {
         </select>
 
         <select
-          value={`${sortBy}:${sortOrder}`}
+          value={filters.paymentStatus}
+          onChange={(e) =>
+            setFilters((prev) =>
+              applyOperatorFilterChange(prev, {
+                paymentStatus: e.target.value as "ALL" | PaymentStatus,
+              }),
+            )
+          }
+          aria-label="Filter by payment status"
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+        >
+          {OPERATOR_PAYMENT_STATUS_OPTIONS.map((ps) => (
+            <option key={ps} value={ps}>
+              {ps === "ALL" ? "All Payment Statuses" : ps}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={`${filters.sortBy}:${filters.sortOrder}`}
           onChange={(e) => {
             const [sb, so] = e.target.value.split(":") as [
               "createdAt" | "preferredPickupDate",
               "asc" | "desc",
             ];
-            setSortBy(sb);
-            setSortOrder(so);
+            setFilters((prev) =>
+              applyOperatorFilterChange(prev, { sortBy: sb, sortOrder: so }),
+            );
           }}
           aria-label="Sort requests"
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
         >
           <option value="preferredPickupDate:asc">Earliest Pickup</option>
           <option value="preferredPickupDate:desc">Latest Pickup</option>
@@ -218,31 +200,14 @@ export function OperatorRequestsListClient() {
         </CardContent>
       </Card>
 
-      {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-          <span className="text-muted-foreground">
-            Page {meta.page} of {meta.totalPages} ({meta.total} total)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationControls
+        meta={meta}
+        page={filters.page}
+        disabled={isLoading}
+        onPageChange={(nextPage) =>
+          setFilters((prev) => ({ ...prev, page: nextPage }))
+        }
+      />
     </div>
   );
 }

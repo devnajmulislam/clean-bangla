@@ -1,4 +1,4 @@
-import { apiFetch, getAuthToken } from "@/services/api";
+import { apiFetch, apiUpload } from "@/services/api";
 import type { ApiResponse } from "@/types/user";
 import type {
   CreateWasteCategoryPayload,
@@ -7,9 +7,6 @@ import type {
   UploadedImageData,
   WasteCategory,
 } from "@/types/wasteCategory";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 
 export interface ListCategoriesParams {
   search?: string;
@@ -23,27 +20,10 @@ export interface ListCategoriesParams {
 export async function uploadCategoryImage(
   file: File,
 ): Promise<UploadedImageData> {
-  const token = await getAuthToken();
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch(`${API_BASE_URL}/waste-categories/upload-image`, {
+  return apiUpload<UploadedImageData>("/waste-categories/upload-image", file, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
+    fallbackMessage: "Failed to upload category image",
   });
-
-  const payload = (await response.json().catch(() => ({}))) as ApiResponse<
-    UploadedImageData
-  >;
-
-  if (!response.ok || !payload.data) {
-    throw new Error(payload.message ?? "Failed to upload category image");
-  }
-
-  return payload.data;
 }
 
 export async function listAdminCategories(

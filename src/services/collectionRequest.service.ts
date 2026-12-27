@@ -1,4 +1,4 @@
-import { apiFetch, getAuthToken } from "@/services/api";
+import { apiFetch, apiUpload, buildApiUrl } from "@/services/api";
 import type {
   CollectionRequest,
   CollectionRequestDetails,
@@ -16,12 +16,9 @@ import type {
   WasteCategory,
 } from "@/types/wasteCategory";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
-
 export async function listPublicCategories(): Promise<WasteCategory[]> {
   const response = await fetch(
-    `${API_BASE_URL}/waste-categories/public?limit=100`,
+    buildApiUrl("/waste-categories/public?limit=100"),
     { cache: "no-store" },
   );
   const payload = (await response.json()) as PaginatedResponse<WasteCategory>;
@@ -46,7 +43,9 @@ export async function listPublicCategoriesPaginated(params?: {
   if (params?.sortOrder) sp.set("sortOrder", params.sortOrder);
 
   const response = await fetch(
-    `${API_BASE_URL}/waste-categories/public${sp.toString() ? `?${sp.toString()}` : ""}`,
+    buildApiUrl(
+      `/waste-categories/public${sp.toString() ? `?${sp.toString()}` : ""}`,
+    ),
     { cache: "no-store" },
   );
   const payload = (await response.json()) as PaginatedResponse<WasteCategory>;
@@ -58,7 +57,7 @@ export async function listPublicCategoriesPaginated(params?: {
 
 export async function listPublicServiceAreas(): Promise<ServiceArea[]> {
   const response = await fetch(
-    `${API_BASE_URL}/service-areas/public?limit=100`,
+    buildApiUrl("/service-areas/public?limit=100"),
     { cache: "no-store" },
   );
   const payload = (await response.json()) as PaginatedResponse<ServiceArea>;
@@ -69,29 +68,14 @@ export async function listPublicServiceAreas(): Promise<ServiceArea[]> {
 }
 
 export async function uploadWasteImage(file: File): Promise<UploadedImageData> {
-  const token = await getAuthToken();
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch(
-    `${API_BASE_URL}/collection-requests/upload-image`,
+  return apiUpload<UploadedImageData>(
+    "/collection-requests/upload-image",
+    file,
     {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
+      fallbackMessage: "Failed to upload waste image",
     },
   );
-
-  const payload = (await response.json().catch(() => ({}))) as ApiResponse<
-    UploadedImageData
-  >;
-  if (!response.ok || !payload.data) {
-    throw new Error(payload.message ?? "Failed to upload waste image");
-  }
-
-  return payload.data;
 }
 
 export async function createCollectionRequest(

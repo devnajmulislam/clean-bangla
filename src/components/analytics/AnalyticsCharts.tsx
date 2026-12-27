@@ -62,14 +62,14 @@ export function StatusBarChart({
               return (
                 <div key={item.status} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-foreground">
                       {formatStatusLabel(item.status)}
                     </span>
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-foreground">
                       {item.count}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className={`h-full rounded-full transition-all ${colorClass}`}
                       style={{ width: `${item.count === 0 ? 0 : Math.max(4, pct)}%` }}
@@ -125,10 +125,10 @@ export function MonthlyTrendChart({
                   key={item.label}
                   className="flex min-w-[52px] flex-1 flex-col items-center gap-1.5"
                 >
-                  <span className="text-[11px] font-semibold text-slate-700">
+                  <span className="text-[11px] font-semibold text-foreground">
                     {item.formattedValue ?? item.value}
                   </span>
-                  <div className="flex h-32 w-full items-end justify-center rounded-md bg-slate-50 px-1.5">
+                  <div className="flex h-32 w-full items-end justify-center rounded-md bg-muted/60 px-1.5">
                     <div
                       className={`w-full max-w-[32px] rounded-t-md transition-all ${barColorClass}`}
                       style={{
@@ -198,7 +198,7 @@ export function RecyclingSplitChart({
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#e2e8f0"
+                  className="stroke-muted"
                   strokeWidth="12"
                 />
                 <circle
@@ -213,7 +213,7 @@ export function RecyclingSplitChart({
                 />
               </svg>
               <div className="absolute text-center">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-foreground">
                   {recyclablePct}%
                 </p>
                 <p className="text-[10px] text-muted-foreground">Recycled</p>
@@ -221,21 +221,21 @@ export function RecyclingSplitChart({
             </div>
 
             <div className="flex-1 space-y-3 text-sm w-full">
-              <div className="flex items-center justify-between rounded-lg bg-emerald-50/70 px-3 py-2">
-                <span className="flex items-center gap-2 font-medium text-emerald-900">
+              <div className="flex items-center justify-between rounded-lg border border-emerald-600/20 bg-emerald-50/70 px-3 py-2 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+                <span className="flex items-center gap-2 font-medium">
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
                   Recyclable
                 </span>
-                <span className="font-semibold text-emerald-900">
+                <span className="font-semibold">
                   {recyclableWeight.toFixed(2)} kg ({recyclablePct}%)
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-slate-100 px-3 py-2">
-                <span className="flex items-center gap-2 font-medium text-slate-700">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
+              <div className="flex items-center justify-between rounded-lg bg-muted/60 px-3 py-2 text-foreground">
+                <span className="flex items-center gap-2 font-medium text-muted-foreground">
+                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/60" />
                   Non-Recyclable
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold">
                   {nonRecyclableWeight.toFixed(2)} kg ({nonRecyclablePct}%)
                 </span>
               </div>
@@ -283,16 +283,16 @@ export function WasteByCategoryChart({
               return (
                 <div key={item.categoryName} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-foreground">
                       {item.categoryName} ({item.itemCount})
                     </span>
-                    <span className="text-slate-600">
+                    <span className="text-muted-foreground">
                       {item.collectedWeight.toFixed(2)} kg · Rec:{" "}
                       {item.recyclableWeight.toFixed(2)} kg · Non-Rec:{" "}
                       {item.nonRecyclableWeight.toFixed(2)} kg
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-emerald-600"
                       style={{
@@ -346,15 +346,15 @@ export function AreaWiseStatsChart({
               return (
                 <div key={area.areaName} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-foreground">
                       {area.areaName}
                     </span>
-                    <span className="text-slate-600">
+                    <span className="text-muted-foreground">
                       {area.totalRequests} req · {area.completedRequests} done ·{" "}
                       {area.totalCollectedWeight.toFixed(2)} kg
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-teal-600"
                       style={{
@@ -419,17 +419,17 @@ export function RecyclingCenterPerformanceChart({
               return (
                 <div key={center.centerName} className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-foreground">
                       {center.centerName} ({center.processedRecords} items /{" "}
                       {center.requestCount} requests)
                     </span>
-                    <span className="text-slate-600">
+                    <span className="text-muted-foreground">
                       Recyclable: {center.totalRecyclableWeight.toFixed(2)} kg (
                       {recycleRate}%) · Non-Rec:{" "}
                       {center.totalNonRecyclableWeight.toFixed(2)} kg
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-emerald-600"
                       style={{

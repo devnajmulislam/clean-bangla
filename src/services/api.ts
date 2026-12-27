@@ -1,8 +1,21 @@
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1"
-)
-  .trim()
-  .replace(/\/+$/, "");
+const DEFAULT_API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+
+/**
+ * Trims surrounding whitespace and strips trailing slashes so paths always join cleanly.
+ */
+export function normalizeApiBaseUrl(rawUrl = DEFAULT_API_BASE_URL): string {
+  return rawUrl.trim().replace(/\/+$/, "");
+}
+
+/**
+ * Builds a normalized full backend API URL from a relative endpoint path.
+ */
+export function buildApiUrl(path: string, rawBaseUrl?: string): string {
+  const baseUrl = normalizeApiBaseUrl(rawBaseUrl);
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
+}
 
 /**
  * Retrieves a short-lived Better Auth JWT from `/api/auth/token`.
@@ -40,7 +53,7 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(buildApiUrl(path), {
     ...options,
     headers,
   });
@@ -54,4 +67,42 @@ export async function apiFetch<T>(
   }
 
   return payload as T;
+}
+
+/**
+ * Sends an authenticated multipart image upload request to the Express backend.
+ */
+export async function apiUpload<T>(
+  path: string,
+  file: File,
+  options: {
+    method?: "POST" | "PATCH";
+    fallbackMessage?: string;
+    rawBaseUrl?: string;
+  } = {},
+): Promise<T> {
+  const token = await getAuthToken();
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await fetch(buildApiUrl(path, options.rawBaseUrl), {
+    method: options.method ?? "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    message?: string;
+    data?: T;
+  };
+
+  if (!response.ok || !payload.data) {
+    throw new Error(
+      payload.message ?? options.fallbackMessage ?? "Failed to upload image",
+    );
+  }
+
+  return payload.data;
 }

@@ -9,6 +9,7 @@ import {
   Recycle,
   RefreshCw,
 } from "lucide-react";
+import { PaginationControls } from "@/components/common/PaginationControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { usePaginatedList } from "@/hooks/usePaginatedList";
 import {
   applyProcessedRequestToList,
   buildRecyclingFormsForRequests,
@@ -33,24 +35,57 @@ import {
   type ProcessingByRequestMap,
   type RecyclingFormsMap,
 } from "@/lib/operator-recycling";
+import { resolvePaginationAfterDelete } from "@/lib/paginated-list";
 import {
   listOperatorRequests,
   processOperatorRecycling,
 } from "@/services/operatorRequest.service";
-import type { OperatorCollectionRequest } from "@/types/operatorRequest";
+import type {
+  ListOperatorRequestsParams,
+  OperatorCollectionRequest,
+} from "@/types/operatorRequest";
+
+const RECYCLING_PAGE_LIMIT = 10;
 
 export function OperatorRecyclingClient() {
-  const [requests, setRequests] = useState<OperatorCollectionRequest[]>([]);
+  const [page, setPage] = useState(1);
   const [forms, setForms] = useState<RecyclingFormsMap>({});
   const [processingByRequest, setProcessingByRequest] =
     useState<ProcessingByRequestMap>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [refreshTick, setRefreshTick] = useState(0);
   const controllerRef = useRef<ReturnType<
     typeof createOperatorRecyclingController
   > | null>(null);
+
+  const handleRequestsLoaded = useCallback(
+    (loaded: OperatorCollectionRequest[]) => {
+      setForms((prev) => buildRecyclingFormsForRequests(loaded, prev));
+    },
+    [],
+  );
+
+  const {
+    items: requests,
+    setItems: setRequests,
+    meta,
+    setMeta,
+    isLoading,
+    errorMessage,
+    setErrorMessage,
+    successMessage,
+    setSuccessMessage,
+    refresh,
+  } = usePaginatedList<ListOperatorRequestsParams, OperatorCollectionRequest>({
+    query: {
+      requestStatus: "PAID",
+      paymentStatus: "PAID",
+      page,
+      limit: RECYCLING_PAGE_LIMIT,
+    },
+    fetcher: listOperatorRequests,
+    fallbackError: "Failed to load paid requests ready for recycling.",
+    defaultLimit: RECYCLING_PAGE_LIMIT,
+    onDataLoaded: handleRequestsLoaded,
+  });
 
   useEffect(() => {
     const controller = createOperatorRecyclingController(
@@ -81,43 +116,12 @@ export function OperatorRecyclingClient() {
       controller.dispose();
       controllerRef.current = null;
     };
-  }, []);
+  }, [setErrorMessage, setRequests, setSuccessMessage]);
 
   const reload = useCallback(() => {
-    setIsLoading(true);
     setErrorMessage(null);
-    setRefreshTick((t) => t + 1);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    listOperatorRequests({
-      requestStatus: "PAID",
-      paymentStatus: "PAID",
-      page: 1,
-      limit: 50,
-    })
-      .then((res) => {
-        if (!active) return;
-        setRequests(res.data);
-        setForms((prev) => buildRecyclingFormsForRequests(res.data, prev));
-      })
-      .catch((err: unknown) => {
-        if (!active) return;
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : "Failed to load paid requests ready for recycling.",
-        );
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [refreshTick]);
+    refresh();
+  }, [refresh, setErrorMessage]);
 
   const updateField = (
     key: string,
@@ -133,12 +137,26 @@ export function OperatorRecyclingClient() {
     actualWeight: number,
   ) => {
     const key = getRecyclingFormKey(request.id, categoryId);
-    await controllerRef.current?.submitCategory({
+    const result = await controllerRef.current?.submitCategory({
       request,
       categoryId,
       actualWeight,
       form: forms[key],
     });
+
+    if (
+      result?.status === "success" &&
+      result.updated.requestStatus === "COMPLETED"
+    ) {
+      const { nextPage, nextMeta, shouldStepBack } =
+        resolvePaginationAfterDelete(requests.length, meta);
+      setMeta(nextMeta);
+      if (shouldStepBack) {
+        setPage(nextPage);
+      } else {
+        refresh();
+      }
+    }
   };
 
   return (
@@ -172,7 +190,7 @@ export function OperatorRecyclingClient() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700"
+          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -180,7 +198,7 @@ export function OperatorRecyclingClient() {
       )}
 
       {isLoading ? (
-        <div className="flex items-center justify-center rounded-xl border bg-white py-16 text-sm text-muted-foreground">
+        <div className="flex items-center justify-center rounded-xl border border-border bg-card py-16 text-sm text-muted-foreground">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Loading paid requests ready for recycling...
         </div>
@@ -424,6 +442,13 @@ export function OperatorRecyclingClient() {
           })}
         </div>
       )}
+
+      <PaginationControls
+        meta={meta}
+        page={page}
+        disabled={isLoading}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

@@ -244,7 +244,7 @@ export function OperatorRecyclingCard({
                       <Input
                         id={`rec-${item.categoryId}`}
                         type="number"
-                        step="0.1"
+                        step="0.01"
                         min="0"
                         value={st?.recyclableWeight ?? "0"}
                         onChange={(e) =>
@@ -267,7 +267,7 @@ export function OperatorRecyclingCard({
                       <Input
                         id={`nonrec-${item.categoryId}`}
                         type="number"
-                        step="0.1"
+                        step="0.01"
                         min="0"
                         value={st?.nonRecyclableWeight ?? "0"}
                         onChange={(e) =>
