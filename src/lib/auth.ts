@@ -7,6 +7,7 @@ import { mongoClient, mongoDb } from "@/lib/db";
 export const USER_ROLES = ["CUSTOMER", "OPERATOR", "ADMIN"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
 const betterAuthUrl = (
   process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
 )
@@ -16,7 +17,7 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
 export const auth = betterAuth({
-  secret: process.env.BETTER_AUTH_SECRET?.trim(),
+  ...(betterAuthSecret ? { secret: betterAuthSecret } : {}),
   baseURL: betterAuthUrl,
   database: mongodbAdapter(mongoDb, {
     client: mongoClient,

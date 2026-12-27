@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "auth:verify-jwks": "node scripts/verify-jwks-secret.mjs",
+    "auth:rotate-jwks": "node scripts/rotate-jwks-safe.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
