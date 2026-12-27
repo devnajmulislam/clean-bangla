@@ -8,18 +8,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="flex-1 bg-slate-50 py-12 sm:py-16">
-      <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+    <main className="flex-1 bg-background py-12 sm:py-16">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-10">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
           Privacy Policy
         </h1>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-muted-foreground">
           CleanBangla Smart Waste Collection &amp; Recycling Platform
         </p>
 
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-700">
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
           <section className="space-y-2">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-foreground">
               1. Information We Collect
             </h2>
             <p>
@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-foreground">
               2. How Information Is Used
             </h2>
             <p>
@@ -43,7 +43,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-foreground">
               3. Access Controls &amp; Payments
             </h2>
             <p>
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-foreground">
               4. AI Waste Assistant
             </h2>
             <p>

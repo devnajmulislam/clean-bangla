@@ -11,7 +11,7 @@ import {
   User as UserIcon,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { authClient } from "@/lib/auth-client";
@@ -108,18 +108,28 @@ export function Navbar({ initialUser }: NavbarProps) {
           {activeUser ? (
             <>
               <NotificationBell userRole={activeUser.role} />
-              <Link href={dashboardHref}>
-                <Button variant="ghost" size="sm" className="gap-1.5">
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </Button>
+              <Link
+                href={dashboardHref}
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                  className: "gap-1.5",
+                })}
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
               </Link>
               {activeUser.role === "CUSTOMER" && (
-                <Link href="/dashboard/profile">
-                  <Button variant="outline" size="sm" className="gap-1.5">
-                    <UserIcon className="h-4 w-4" />
-                    Profile
-                  </Button>
+                <Link
+                  href="/dashboard/profile"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "gap-1.5",
+                  })}
+                >
+                  <UserIcon className="h-4 w-4" />
+                  Profile
                 </Link>
               )}
               <Badge variant="secondary" className="text-xs">
@@ -138,18 +148,20 @@ export function Navbar({ initialUser }: NavbarProps) {
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Login
-                </Button>
+              <Link
+                href="/login"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
+                Login
               </Link>
-              <Link href="/register">
-                <Button
-                  size="sm"
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
-                >
-                  Register
-                </Button>
+              <Link
+                href="/register"
+                className={buttonVariants({
+                  size: "sm",
+                  className: "bg-emerald-600 text-white hover:bg-emerald-700",
+                })}
+              >
+                Register
               </Link>
             </>
           )}
@@ -196,29 +208,27 @@ export function Navbar({ initialUser }: NavbarProps) {
                   <Link
                     href={dashboardHref}
                     onClick={() => setMobileOpen(false)}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "w-full justify-start gap-2",
+                    })}
                   >
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full justify-start gap-2"
-                    >
-                      <LayoutDashboard className="h-4 w-4" />
-                      Dashboard
-                    </Button>
+                    <LayoutDashboard className="h-4 w-4" />
+                    Dashboard
                   </Link>
                   {activeUser.role === "CUSTOMER" && (
                     <Link
                       href="/dashboard/profile"
                       onClick={() => setMobileOpen(false)}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                        className: "w-full justify-start gap-2",
+                      })}
                     >
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start gap-2"
-                      >
-                        <UserIcon className="h-4 w-4" />
-                        Profile
-                      </Button>
+                      <UserIcon className="h-4 w-4" />
+                      Profile
                     </Link>
                   )}
                   <Button
@@ -234,18 +244,27 @@ export function Navbar({ initialUser }: NavbarProps) {
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <Link href="/login" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" size="sm" className="w-full">
-                      Login
-                    </Button>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "w-full",
+                    })}
+                  >
+                    Login
                   </Link>
-                  <Link href="/register" onClick={() => setMobileOpen(false)}>
-                    <Button
-                      size="sm"
-                      className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
-                    >
-                      Register
-                    </Button>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className={buttonVariants({
+                      size: "sm",
+                      className:
+                        "w-full bg-emerald-600 text-white hover:bg-emerald-700",
+                    })}
+                  >
+                    Register
                   </Link>
                 </div>
               )}

@@ -49,26 +49,26 @@ export function HomeCategoriesSection() {
   return (
     <section
       id="waste-categories"
-      className="border-t border-slate-200 bg-white py-16 sm:py-20"
+      className="border-t border-border bg-background py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               <Leaf className="h-3.5 w-3.5" />
               Active Waste Categories
             </span>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Transparent Per-Kg Pricing
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
               Browse currently active waste categories supported for scheduled
               pickup and responsible recycling.
             </p>
           </div>
           <Link
             href="/waste-categories"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             View All Categories
             <ArrowRight className="h-4 w-4" />
@@ -80,33 +80,33 @@ export function HomeCategoriesSection() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4"
+                className="overflow-hidden rounded-2xl border border-border bg-card p-4"
               >
-                <div className="h-44 w-full animate-pulse rounded-xl bg-slate-200" />
-                <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-slate-200" />
-                <div className="mt-2 h-4 w-full animate-pulse rounded bg-slate-100" />
-                <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-slate-100" />
+                <div className="h-44 w-full animate-pulse rounded-xl bg-muted" />
+                <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-muted" />
+                <div className="mt-2 h-4 w-full animate-pulse rounded bg-muted/60" />
+                <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-muted/60" />
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="mt-10 rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-            <p className="text-sm font-medium text-red-800">{error}</p>
+          <div className="mt-10 rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center">
+            <p className="text-sm font-medium text-destructive">{error}</p>
             <button
               type="button"
               onClick={() => void loadCategories()}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-red-100 px-3.5 py-2 text-xs font-semibold text-red-800 transition hover:bg-red-200"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-destructive/30 bg-background px-3.5 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Try Again
             </button>
           </div>
         ) : displayedCategories.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <p className="text-sm font-medium text-slate-700">
+          <div className="mt-10 rounded-2xl border border-border bg-card p-8 text-center">
+            <p className="text-sm font-medium text-foreground">
               No active waste categories are currently available.
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Please check back later or ask our Waste Assistant for general
               recycling guidance.
             </p>
@@ -116,9 +116,9 @@ export function HomeCategoriesSection() {
             {displayedCategories.map((category) => (
               <article
                 key={category.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-md"
+                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-emerald-500/50 hover:shadow-md"
               >
-                <div className="relative h-48 w-full bg-slate-100">
+                <div className="relative h-48 w-full bg-muted">
                   <Image
                     src={category.image}
                     alt={category.name}
@@ -130,14 +130,14 @@ export function HomeCategoriesSection() {
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-slate-900">
+                    <h3 className="text-lg font-semibold text-foreground">
                       {category.name}
                     </h3>
-                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       BDT {category.pricePerKg}/kg
                     </span>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
                     {category.description}
                   </p>
                   {category.acceptedWaste.length > 0 && (
@@ -145,7 +145,7 @@ export function HomeCategoriesSection() {
                       {category.acceptedWaste.slice(0, 3).map((item) => (
                         <span
                           key={item}
-                          className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                          className="rounded-md bg-muted px-2 py-0.5 text-xs text-foreground/80"
                         >
                           {item}
                         </span>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList, UserPlus, Users } from "lucide-react";
 import { AdminDashboardStatsClient } from "@/components/admin/AdminDashboardStatsClient";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,8 +43,11 @@ export default async function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/admin/requests">
-              <Button variant="outline">Manage Requests</Button>
+            <Link
+              href="/admin/requests"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Manage Requests
             </Link>
           </CardContent>
         </Card>
@@ -60,8 +63,11 @@ export default async function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/admin/operators">
-              <Button variant="outline">Manage Operators</Button>
+            <Link
+              href="/admin/operators"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Manage Operators
             </Link>
           </CardContent>
         </Card>
@@ -77,10 +83,13 @@ export default async function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/admin/operators/create">
-              <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
-                Create Operator
-              </Button>
+            <Link
+              href="/admin/operators/create"
+              className={buttonVariants({
+                className: "bg-emerald-600 text-white hover:bg-emerald-700",
+              })}
+            >
+              Create Operator
             </Link>
           </CardContent>
         </Card>

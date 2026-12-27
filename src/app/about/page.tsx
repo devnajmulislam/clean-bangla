@@ -31,7 +31,7 @@ const PILLARS = [
 
 export default function AboutPage() {
   return (
-    <main className="flex-1 bg-slate-50 py-12 sm:py-16">
+    <main className="flex-1 bg-background py-12 sm:py-16">
       <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
         <section className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-8 text-white sm:p-12">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-800/60 px-3 py-1 text-xs font-medium text-emerald-100">
@@ -70,15 +70,15 @@ export default function AboutPage() {
             return (
               <div
                 key={pillar.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-border bg-card p-6 shadow-xs"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-slate-900">
+                <h2 className="mt-4 text-lg font-semibold text-foreground">
                   {pillar.title}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {pillar.description}
                 </p>
               </div>
@@ -86,27 +86,27 @@ export default function AboutPage() {
           })}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-slate-900">
+        <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-foreground">
             How Our Platform Works Together
           </h2>
-          <div className="mt-4 grid gap-4 text-sm text-slate-600 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="font-semibold text-slate-900">Customers</p>
+          <div className="mt-4 grid gap-4 text-sm text-muted-foreground sm:grid-cols-3">
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="font-semibold text-foreground">Customers</p>
               <p className="mt-1">
                 Submit pickup requests, track status updates, complete online
                 payments, and review recycling summaries.
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="font-semibold text-slate-900">Operators</p>
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="font-semibold text-foreground">Operators</p>
               <p className="mt-1">
                 Confirm pickup schedules, weigh collected waste accurately, and
                 record recyclable vs. non-recyclable processing.
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="font-semibold text-slate-900">Administrators</p>
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="font-semibold text-foreground">Administrators</p>
               <p className="mt-1">
                 Manage waste categories, service areas, operator accounts,
                 request approvals, and platform analytics.

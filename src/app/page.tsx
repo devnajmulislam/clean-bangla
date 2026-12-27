@@ -124,7 +124,7 @@ const FAQ_ITEMS = [
 
 export default function HomePage() {
   return (
-    <main className="flex-1 bg-slate-50">
+    <main className="flex-1 bg-background">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:px-8">
@@ -203,14 +203,14 @@ export default function HomePage() {
       {/* Why Choose CleanBangla */}
       <section
         id="services"
-        className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
+        className="border-t border-border bg-muted/30 py-16 sm:py-20"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Why Choose CleanBangla
             </h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               Designed to make household and commercial waste collection
               predictable, accountable, and environmentally responsible.
             </p>
@@ -221,15 +221,15 @@ export default function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                  className="rounded-2xl border border-border bg-card p-6 shadow-xs"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-slate-900">
+                  <h3 className="mt-4 text-lg font-semibold text-foreground">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {item.description}
                   </p>
                 </div>
@@ -240,13 +240,13 @@ export default function HomePage() {
       </section>
 
       {/* How It Works */}
-      <section className="border-t border-slate-200 bg-white py-16 sm:py-20">
+      <section className="border-t border-border bg-background py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               How CleanBangla Works
             </h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               A clear five-step workflow from submitting your pickup request to
               verified recycling completion.
             </p>
@@ -258,18 +258,18 @@ export default function HomePage() {
               return (
                 <div
                   key={item.step}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
+                  className="flex flex-col rounded-2xl border border-border bg-card p-5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold tracking-wider text-emerald-700">
+                    <span className="text-xs font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
                       STEP {item.step}
                     </span>
-                    <Icon className="h-4 w-4 text-emerald-700" />
+                    <Icon className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-slate-900">
+                  <h3 className="mt-3 text-base font-semibold text-foreground">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {item.description}
                   </p>
                 </div>
@@ -280,13 +280,13 @@ export default function HomePage() {
       </section>
 
       {/* Recycling Awareness */}
-      <section className="border-t border-slate-200 bg-emerald-50/50 py-16 sm:py-20">
+      <section className="border-t border-border bg-emerald-50/50 py-16 sm:py-20 dark:bg-emerald-950/20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Recycling &amp; Waste Separation Awareness
             </h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               Proper sorting at the source keeps recyclable materials clean and
               reduces landfill waste.
             </p>
@@ -295,12 +295,12 @@ export default function HomePage() {
             {SEPARATION_TIPS.map((tip) => (
               <div
                 key={tip.title}
-                className="rounded-2xl border border-emerald-200/70 bg-white p-6"
+                className="rounded-2xl border border-emerald-600/20 bg-card p-6"
               >
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-foreground">
                   {tip.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {tip.description}
                 </p>
               </div>
@@ -310,17 +310,17 @@ export default function HomePage() {
       </section>
 
       {/* Additional Section 1: Sustainable Living */}
-      <section className="border-t border-slate-200 bg-white py-16 sm:py-20">
+      <section className="border-t border-border bg-background py-16 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               <Sprout className="h-3.5 w-3.5" />
               Sustainable Living
             </span>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Small Daily Habits Make Recycling Easier
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Reducing waste starts before pickup day. Adopting simple sorting
               and reuse practices helps keep more material in the recycling
               stream.
@@ -330,10 +330,10 @@ export default function HomePage() {
             {SUSTAINABLE_HABITS.map((habit) => (
               <div
                 key={habit}
-                className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4"
               >
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                <p className="text-sm leading-relaxed text-slate-700">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <p className="text-sm leading-relaxed text-foreground">
                   {habit}
                 </p>
               </div>
@@ -343,11 +343,11 @@ export default function HomePage() {
       </section>
 
       {/* Additional Section 2: Frequently Asked Questions */}
-      <section className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+      <section className="border-t border-border bg-muted/30 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-emerald-700" />
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <HelpCircle className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Frequently Asked Questions
             </h2>
           </div>
@@ -355,12 +355,12 @@ export default function HomePage() {
             {FAQ_ITEMS.map((faq) => (
               <div
                 key={faq.question}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
+                className="rounded-2xl border border-border bg-card p-6"
               >
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-foreground">
                   {faq.question}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {faq.answer}
                 </p>
               </div>
