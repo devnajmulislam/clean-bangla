@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Loader2,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  applyWasteImageUrlChange,
+  createPickupSubmissionCoordinator,
+  MIN_PICKUP_WEIGHT_KG,
+  resetFileInputElement,
+  resolveWasteImageSubmissionPayload,
+  roundWeightTo2Decimals,
+  validatePickupImageUrl,
+  validateWasteWeightInput,
+} from "@/lib/customer-pickup";
+import { validateImageFile } from "@/lib/image-validation";
+import {
   createCollectionRequest,
   listPublicCategories,
   listPublicServiceAreas,
@@ -38,14 +50,6 @@ const PICKUP_TIME_SLOTS = [
   "12:00 PM - 03:00 PM",
   "03:00 PM - 06:00 PM",
 ];
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
 
 function getTodayDateString(): string {
   const now = new Date();
@@ -83,6 +87,7 @@ export function RequestPickupForm() {
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [description, setDescription] = useState("");
   const [wasteImage, setWasteImage] = useState("");
+  const [uploadedWasteImageUrl, setUploadedWasteImageUrl] = useState("");
   const [wasteImagePublicId, setWasteImagePublicId] = useState<
     string | undefined
   >(undefined);
@@ -92,6 +97,17 @@ export function RequestPickupForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedRequest, setSubmittedRequest] =
     useState<CollectionRequest | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [submissionCoordinator] = useState(() =>
+    createPickupSubmissionCoordinator((payload, options) =>
+      createCollectionRequest(payload, options),
+    ),
+  );
+
+  const invalidateDraftSubmissionKey = () => {
+    submissionCoordinator.invalidateKey();
+  };
 
   useEffect(() => {
     let active = true;
@@ -117,7 +133,7 @@ export function RequestPickupForm() {
       }
     }
 
-    loadOptions();
+    void loadOptions();
     return () => {
       active = false;
     };
@@ -125,6 +141,7 @@ export function RequestPickupForm() {
 
   const toggleCategory = (catId: string) => {
     setErrorMessage(null);
+    invalidateDraftSubmissionKey();
     setSelectedWeights((prev) => {
       if (catId in prev) {
         const next = { ...prev };
@@ -138,18 +155,22 @@ export function RequestPickupForm() {
   const selectedItems = categories
     .filter((cat) => cat.id in selectedWeights)
     .map((cat) => {
-      const weight = Number(selectedWeights[cat.id]);
-      const validWeight = Number.isFinite(weight) && weight > 0 ? weight : 0;
+      const parsed = validateWasteWeightInput(
+        selectedWeights[cat.id] ?? "",
+        cat.name,
+      );
+      const validWeight = parsed.ok ? parsed.weight : 0;
       const estimatedFee = Number((validWeight * cat.pricePerKg).toFixed(2));
       return {
         category: cat,
+        rawWeight: selectedWeights[cat.id] ?? "",
         weight: validWeight,
         estimatedFee,
       };
     });
 
-  const totalEstimatedWeight = Number(
-    selectedItems.reduce((sum, i) => sum + i.weight, 0).toFixed(2),
+  const totalEstimatedWeight = roundWeightTo2Decimals(
+    selectedItems.reduce((sum, i) => sum + i.weight, 0),
   );
   const totalEstimatedFee = Number(
     selectedItems.reduce((sum, i) => sum + i.estimatedFee, 0).toFixed(2),
@@ -158,6 +179,7 @@ export function RequestPickupForm() {
   const selectedArea = areas.find((a) => a.id === serviceAreaId);
 
   const handleAreaSelect = (areaId: string) => {
+    invalidateDraftSubmissionKey();
     setServiceAreaId(areaId);
     const area = areas.find((a) => a.id === areaId);
     if (area) {
@@ -167,24 +189,26 @@ export function RequestPickupForm() {
   };
 
   const handleImageUpload = async (file?: File) => {
-    if (!file) return;
-    setErrorMessage(null);
-
-    if (!ALLOWED_TYPES.has(file.type)) {
-      setErrorMessage(
-        "Invalid image format. Allowed: JPEG, PNG, WebP, or AVIF.",
-      );
+    if (!file) {
+      resetFileInputElement(fileInputRef.current);
       return;
     }
-    if (file.size > MAX_FILE_SIZE) {
-      setErrorMessage("Image file size must not exceed 5 MB.");
+
+    setErrorMessage(null);
+
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setErrorMessage(validationError);
+      resetFileInputElement(fileInputRef.current);
       return;
     }
 
     setIsUploadingImage(true);
     try {
       const uploaded = await uploadWasteImage(file);
+      invalidateDraftSubmissionKey();
       setWasteImage(uploaded.url);
+      setUploadedWasteImageUrl(uploaded.url);
       setWasteImagePublicId(uploaded.publicId);
     } catch (err) {
       setErrorMessage(
@@ -192,7 +216,31 @@ export function RequestPickupForm() {
       );
     } finally {
       setIsUploadingImage(false);
+      resetFileInputElement(fileInputRef.current);
     }
+  };
+
+  const handleManualImageChange = (nextUrl: string) => {
+    invalidateDraftSubmissionKey();
+    const updated = applyWasteImageUrlChange(
+      nextUrl,
+      uploadedWasteImageUrl,
+      wasteImagePublicId,
+    );
+    setWasteImage(updated.wasteImage);
+    setWasteImagePublicId(updated.wasteImagePublicId);
+    if (!updated.wasteImagePublicId) {
+      setUploadedWasteImageUrl("");
+    }
+  };
+
+  const handleClearImage = () => {
+    invalidateDraftSubmissionKey();
+    setErrorMessage(null);
+    setWasteImage("");
+    setUploadedWasteImageUrl("");
+    setWasteImagePublicId(undefined);
+    resetFileInputElement(fileInputRef.current);
   };
 
   const validateStep = (targetStep: number): string | null => {
@@ -201,8 +249,12 @@ export function RequestPickupForm() {
         return "Please select at least one waste category.";
       }
       for (const item of selectedItems) {
-        if (item.weight <= 0 || item.weight > 5000) {
-          return `Please enter a valid positive weight (up to 5000 kg) for ${item.category.name}.`;
+        const result = validateWasteWeightInput(
+          item.rawWeight,
+          item.category.name,
+        );
+        if (!result.ok) {
+          return result.error;
         }
       }
     }
@@ -224,11 +276,16 @@ export function RequestPickupForm() {
       if (!preferredPickupTime.trim()) {
         return "Please select a preferred pickup time.";
       }
+      const imageError = validatePickupImageUrl(wasteImage);
+      if (imageError) {
+        return imageError;
+      }
     }
     return null;
   };
 
   const handleNext = () => {
+    if (isUploadingImage || isSubmitting) return;
     const err = validateStep(step);
     if (err) {
       setErrorMessage(err);
@@ -239,6 +296,10 @@ export function RequestPickupForm() {
   };
 
   const handleSubmit = async () => {
+    if (isUploadingImage || submissionCoordinator.isInFlight()) {
+      return;
+    }
+
     setErrorMessage(null);
     for (const s of [1, 2, 3]) {
       const err = validateStep(s);
@@ -248,29 +309,38 @@ export function RequestPickupForm() {
       }
     }
 
+    const imagePayload = resolveWasteImageSubmissionPayload(
+      wasteImage,
+      uploadedWasteImageUrl,
+      wasteImagePublicId,
+    );
+
+    const payload = {
+      wasteItems: selectedItems.map((i) => ({
+        categoryId: i.category.id,
+        estimatedWeight: i.weight,
+      })),
+      pickupAddress: {
+        addressDetails: addressDetails.trim(),
+        city: city.trim(),
+        district: district.trim(),
+        serviceAreaId,
+      },
+      preferredPickupDate,
+      preferredPickupTime,
+      ...(specialInstructions.trim()
+        ? { specialInstructions: specialInstructions.trim() }
+        : {}),
+      ...(description.trim() ? { description: description.trim() } : {}),
+      ...imagePayload,
+    };
+
     setIsSubmitting(true);
     try {
-      const created = await createCollectionRequest({
-        wasteItems: selectedItems.map((i) => ({
-          categoryId: i.category.id,
-          estimatedWeight: i.weight,
-        })),
-        pickupAddress: {
-          addressDetails: addressDetails.trim(),
-          city: city.trim(),
-          district: district.trim(),
-          serviceAreaId,
-        },
-        preferredPickupDate,
-        preferredPickupTime,
-        ...(specialInstructions.trim()
-          ? { specialInstructions: specialInstructions.trim() }
-          : {}),
-        ...(description.trim() ? { description: description.trim() } : {}),
-        ...(wasteImage.trim() ? { wasteImage: wasteImage.trim() } : {}),
-        ...(wasteImagePublicId ? { wasteImagePublicId } : {}),
-      });
-      setSubmittedRequest(created);
+      const outcome = await submissionCoordinator.submit(payload);
+      if (outcome.status === "submitted") {
+        setSubmittedRequest(outcome.result);
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -397,12 +467,13 @@ export function RequestPickupForm() {
                     {categories.map((cat) => {
                       const isSelected = cat.id in selectedWeights;
                       const weightVal = selectedWeights[cat.id] ?? "";
-                      const numericWeight = Number(weightVal);
+                      const parsed = validateWasteWeightInput(
+                        weightVal,
+                        cat.name,
+                      );
                       const fee =
-                        isSelected &&
-                        Number.isFinite(numericWeight) &&
-                        numericWeight > 0
-                          ? (numericWeight * cat.pricePerKg).toFixed(2)
+                        isSelected && parsed.ok
+                          ? (parsed.weight * cat.pricePerKg).toFixed(2)
                           : "0.00";
 
                       return (
@@ -441,6 +512,7 @@ export function RequestPickupForm() {
                               type="button"
                               size="sm"
                               variant={isSelected ? "default" : "outline"}
+                              disabled={isSubmitting}
                               onClick={() => toggleCategory(cat.id)}
                               className={
                                 isSelected
@@ -455,15 +527,18 @@ export function RequestPickupForm() {
                               <div className="flex items-center gap-2">
                                 <Input
                                   type="number"
-                                  step="0.1"
-                                  min="0.1"
+                                  step="0.01"
+                                  min={MIN_PICKUP_WEIGHT_KG}
+                                  max={5000}
                                   value={weightVal}
-                                  onChange={(e) =>
+                                  disabled={isSubmitting}
+                                  onChange={(e) => {
+                                    invalidateDraftSubmissionKey();
                                     setSelectedWeights((prev) => ({
                                       ...prev,
                                       [cat.id]: e.target.value,
-                                    }))
-                                  }
+                                    }));
+                                  }}
                                   className="h-8 w-24 text-sm"
                                   aria-label={`Estimated weight for ${cat.name}`}
                                 />
@@ -496,6 +571,7 @@ export function RequestPickupForm() {
                   <select
                     id="service-area"
                     value={serviceAreaId}
+                    disabled={isSubmitting}
                     onChange={(e) => handleAreaSelect(e.target.value)}
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
@@ -514,7 +590,11 @@ export function RequestPickupForm() {
                     id="address-details"
                     placeholder="House/Flat no, Road, Block, Landmark..."
                     value={addressDetails}
-                    onChange={(e) => setAddressDetails(e.target.value)}
+                    disabled={isSubmitting}
+                    onChange={(e) => {
+                      invalidateDraftSubmissionKey();
+                      setAddressDetails(e.target.value);
+                    }}
                   />
                 </div>
 
@@ -525,7 +605,11 @@ export function RequestPickupForm() {
                       id="pickup-city"
                       placeholder="e.g. Dhaka"
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
+                      disabled={isSubmitting}
+                      onChange={(e) => {
+                        invalidateDraftSubmissionKey();
+                        setCity(e.target.value);
+                      }}
                     />
                   </div>
                   <div className="space-y-2">
@@ -534,7 +618,11 @@ export function RequestPickupForm() {
                       id="pickup-district"
                       placeholder="e.g. Dhaka"
                       value={district}
-                      onChange={(e) => setDistrict(e.target.value)}
+                      disabled={isSubmitting}
+                      onChange={(e) => {
+                        invalidateDraftSubmissionKey();
+                        setDistrict(e.target.value);
+                      }}
                     />
                   </div>
                 </div>
@@ -559,7 +647,11 @@ export function RequestPickupForm() {
                       type="date"
                       min={getTodayDateString()}
                       value={preferredPickupDate}
-                      onChange={(e) => setPreferredPickupDate(e.target.value)}
+                      disabled={isSubmitting}
+                      onChange={(e) => {
+                        invalidateDraftSubmissionKey();
+                        setPreferredPickupDate(e.target.value);
+                      }}
                     />
                   </div>
                   <div className="space-y-2">
@@ -567,7 +659,11 @@ export function RequestPickupForm() {
                     <select
                       id="pickup-time"
                       value={preferredPickupTime}
-                      onChange={(e) => setPreferredPickupTime(e.target.value)}
+                      disabled={isSubmitting}
+                      onChange={(e) => {
+                        invalidateDraftSubmissionKey();
+                        setPreferredPickupTime(e.target.value);
+                      }}
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {PICKUP_TIME_SLOTS.map((slot) => (
@@ -587,7 +683,11 @@ export function RequestPickupForm() {
                     id="special-instructions"
                     placeholder="Gate code, call on arrival, floor number..."
                     value={specialInstructions}
-                    onChange={(e) => setSpecialInstructions(e.target.value)}
+                    disabled={isSubmitting}
+                    onChange={(e) => {
+                      invalidateDraftSubmissionKey();
+                      setSpecialInstructions(e.target.value);
+                    }}
                   />
                 </div>
 
@@ -599,35 +699,65 @@ export function RequestPickupForm() {
                     id="waste-desc"
                     placeholder="Brief description of the waste items..."
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    disabled={isSubmitting}
+                    onChange={(e) => {
+                      invalidateDraftSubmissionKey();
+                      setDescription(e.target.value);
+                    }}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="waste-image">Waste Image (optional)</Label>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                     <Input
                       id="waste-image"
                       type="url"
                       placeholder="Optional image URL or upload file"
                       value={wasteImage}
-                      onChange={(e) => setWasteImage(e.target.value)}
-                      disabled={isUploadingImage}
+                      onChange={(e) => handleManualImageChange(e.target.value)}
+                      disabled={isUploadingImage || isSubmitting}
                     />
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                    <label
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent ${
+                        isUploadingImage || isSubmitting
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }`}
+                    >
                       <Upload className="h-3.5 w-3.5" />
                       {isUploadingImage ? "Uploading..." : "Upload"}
                       <input
+                        ref={fileInputRef}
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/avif"
                         className="hidden"
-                        disabled={isUploadingImage}
-                        onChange={(e) =>
-                          handleImageUpload(e.target.files?.[0])
-                        }
+                        disabled={isUploadingImage || isSubmitting}
+                        onChange={(e) => {
+                          const selectedFile = e.target.files?.[0];
+                          e.target.value = "";
+                          void handleImageUpload(selectedFile);
+                        }}
                       />
                     </label>
+                    {(wasteImage || wasteImagePublicId) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isUploadingImage || isSubmitting}
+                        onClick={handleClearImage}
+                        aria-label="Remove uploaded or entered waste image"
+                        className="shrink-0 gap-1"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    )}
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Allowed formats: JPEG, PNG, WebP, or AVIF (max 4 MB).
+                  </p>
                 </div>
               </CardContent>
             </>
@@ -643,7 +773,7 @@ export function RequestPickupForm() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <div className="rounded-md border border-border p-4 space-y-2">
+                <div className="space-y-2 rounded-md border border-border p-4">
                   <h3 className="font-semibold">Selected Waste Categories</h3>
                   {selectedItems.map((item) => (
                     <div
@@ -667,7 +797,7 @@ export function RequestPickupForm() {
                   </div>
                 </div>
 
-                <div className="rounded-md border border-border p-4 space-y-1">
+                <div className="space-y-1 rounded-md border border-border p-4">
                   <h3 className="font-semibold">Pickup Address</h3>
                   <p className="text-muted-foreground">{addressDetails}</p>
                   <p className="text-muted-foreground">
@@ -675,7 +805,7 @@ export function RequestPickupForm() {
                   </p>
                 </div>
 
-                <div className="rounded-md border border-border p-4 space-y-1">
+                <div className="space-y-1 rounded-md border border-border p-4">
                   <h3 className="font-semibold">Schedule</h3>
                   <p className="text-muted-foreground">
                     {preferredPickupDate} · {preferredPickupTime}
@@ -694,7 +824,7 @@ export function RequestPickupForm() {
             <Button
               type="button"
               variant="outline"
-              disabled={step === 1 || isSubmitting}
+              disabled={step === 1 || isSubmitting || isUploadingImage}
               onClick={() => {
                 setErrorMessage(null);
                 setStep((prev) => Math.max(1, prev - 1) as 1 | 2 | 3 | 4);
@@ -708,6 +838,7 @@ export function RequestPickupForm() {
             {step < 4 ? (
               <Button
                 type="button"
+                disabled={isUploadingImage || isSubmitting}
                 onClick={handleNext}
                 className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
               >
@@ -717,7 +848,9 @@ export function RequestPickupForm() {
             ) : (
               <Button
                 type="button"
-                onClick={handleSubmit}
+                onClick={() => {
+                  void handleSubmit();
+                }}
                 disabled={isSubmitting || isUploadingImage}
                 className="bg-emerald-600 text-white hover:bg-emerald-700"
               >

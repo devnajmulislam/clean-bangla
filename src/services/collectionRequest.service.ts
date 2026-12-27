@@ -80,11 +80,18 @@ export async function uploadWasteImage(file: File): Promise<UploadedImageData> {
 
 export async function createCollectionRequest(
   payload: CreateCollectionRequestPayload,
+  options?: { idempotencyKey?: string },
 ): Promise<CollectionRequest> {
+  const headers: Record<string, string> = {};
+  if (options?.idempotencyKey) {
+    headers["Idempotency-Key"] = options.idempotencyKey;
+  }
+
   const response = await apiFetch<ApiResponse<CollectionRequest>>(
     "/collection-requests",
     {
       method: "POST",
+      headers,
       body: JSON.stringify(payload),
     },
   );
