@@ -7,10 +7,7 @@ import {
 } from "@/lib/paginated-list";
 import type { PaginationMeta } from "@/types/wasteCategory";
 
-export interface UsePaginatedListOptions<
-  TQuery extends { search?: string },
-  TItem,
-> {
+export interface UsePaginatedListOptions<TQuery extends object, TItem> {
   query: TQuery;
   fetcher: (query: TQuery) => Promise<{ data: TItem[]; meta: PaginationMeta }>;
   fallbackError: string;
@@ -23,7 +20,7 @@ export interface UsePaginatedListOptions<
  * Shared React hook for paginated views: manages debounced search, loading
  * states, stale-error clearing across search/filter/sort/page changes, and refresh.
  */
-export function usePaginatedList<TQuery extends { search?: string }, TItem>({
+export function usePaginatedList<TQuery extends object, TItem>({
   query,
   fetcher,
   fallbackError,

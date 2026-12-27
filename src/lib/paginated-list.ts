@@ -67,10 +67,7 @@ export interface ListCoordinatorOptions {
  * Coordinates debounced search queries, loading/error resets before every fetch,
  * and monotonic sequence guards so stale responses never overwrite newer ones.
  */
-export function createPaginatedListController<
-  TQuery extends { search?: string },
-  TItem,
->(
+export function createPaginatedListController<TQuery extends object, TItem>(
   fetcher: (query: TQuery) => Promise<{ data: TItem[]; meta: PaginationMeta }>,
   fallbackError: string,
   callbacks: ListCoordinatorCallbacks<TItem>,
@@ -98,7 +95,9 @@ export function createPaginatedListController<
     clearPendingTimer();
     activeSeq += 1;
     const seq = activeSeq;
-    const normalizedSearch = (query.search ?? "").trim();
+    const rawSearch = (query as { search?: unknown }).search;
+    const normalizedSearch =
+      typeof rawSearch === "string" ? rawSearch.trim() : "";
     const delayMs =
       !immediate && normalizedSearch !== lastDispatchedSearch ? debounceMs : 0;
 

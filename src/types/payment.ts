@@ -15,6 +15,7 @@ export interface PaymentRecord {
   currency: string;
   status: PaymentRecordStatus;
   gateway: string;
+  paymentMethod?: string | null;
   bankTranId: string | null;
   cardType: string | null;
   paidAt: string | null;
