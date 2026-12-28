@@ -12,12 +12,22 @@ import {
   Search,
 } from "lucide-react";
 import { listPublicCategoriesPaginated } from "@/services/collectionRequest.service";
+import {
+  filterActiveCategories,
+  PUBLIC_CATEGORIES_PAGE_LIMIT,
+} from "@/lib/public-categories";
 import type { WasteCategory } from "@/types/wasteCategory";
 
-export function PublicCategoriesClient() {
+export interface PublicCategoriesClientProps {
+  initialSearch?: string;
+}
+
+export function PublicCategoriesClient({
+  initialSearch = "",
+}: PublicCategoriesClientProps) {
   const [categories, setCategories] = useState<WasteCategory[]>([]);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState(initialSearch);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<"name" | "pricePerKg" | "createdAt">(
     "name"
   );
@@ -41,13 +51,13 @@ export function PublicCategoriesClient() {
     listPublicCategoriesPaginated({
       search: searchQuery || undefined,
       page,
-      limit: 9,
+      limit: PUBLIC_CATEGORIES_PAGE_LIMIT,
       sortBy,
       sortOrder,
     })
       .then((response) => {
         if (!active) return;
-        setCategories(response.data);
+        setCategories(filterActiveCategories(response.data));
         setTotalPages(Math.max(1, response.meta.totalPages));
         setTotal(response.meta.total);
         setError(null);
@@ -70,8 +80,27 @@ export function PublicCategoriesClient() {
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const next = searchInput.trim();
     setPage(1);
-    setSearchQuery(searchInput.trim());
+    setSearchQuery(next);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        null,
+        "",
+        next
+          ? `/waste-categories?search=${encodeURIComponent(next)}`
+          : "/waste-categories",
+      );
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearchQuery("");
+    setPage(1);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", "/waste-categories");
+    }
   };
 
   return (
@@ -170,11 +199,7 @@ export function PublicCategoriesClient() {
           {searchQuery && (
             <button
               type="button"
-              onClick={() => {
-                setSearchInput("");
-                setSearchQuery("");
-                setPage(1);
-              }}
+              onClick={handleClearSearch}
               className="mt-4 rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
             >
               Clear Search
@@ -183,9 +208,20 @@ export function PublicCategoriesClient() {
         </div>
       ) : (
         <>
-          <p className="text-xs font-medium text-muted-foreground">
-            Showing {categories.length} of {total} active categories
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">
+              Showing {categories.length} of {total} active categories
+            </p>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="text-xs font-semibold text-brand hover:underline"
+              >
+                Show all active categories
+              </button>
+            )}
+          </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
               <article

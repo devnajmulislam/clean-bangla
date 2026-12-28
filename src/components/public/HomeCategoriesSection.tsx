@@ -5,6 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Leaf, RefreshCw } from "lucide-react";
 import { listPublicCategories } from "@/services/collectionRequest.service";
+import {
+  buildCategoryLearnMoreHref,
+  selectHomepageCategories,
+} from "@/lib/public-categories";
 import type { WasteCategory } from "@/types/wasteCategory";
 
 export function HomeCategoriesSection() {
@@ -44,7 +48,7 @@ export function HomeCategoriesSection() {
     };
   }, [refreshTick]);
 
-  const displayedCategories = categories.slice(0, 6);
+  const displayedCategories = selectHomepageCategories(categories);
 
   return (
     <section
@@ -152,6 +156,17 @@ export function HomeCategoriesSection() {
                       ))}
                     </div>
                   )}
+                  <div className="mt-auto pt-4">
+                    <div className="border-t border-border pt-3.5">
+                      <Link
+                        href={buildCategoryLearnMoreHref(category.name)}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-brand-hover"
+                      >
+                        Learn More
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </article>
             ))}
