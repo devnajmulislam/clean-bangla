@@ -118,7 +118,7 @@ export function NotificationBell({ userRole }: NotificationBellProps) {
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-foreground">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -169,7 +169,7 @@ export function NotificationBell({ userRole }: NotificationBellProps) {
                   className={`rounded-md border p-3 text-sm ${
                     item.isRead
                       ? "border-border bg-background"
-                      : "border-emerald-600/30 bg-emerald-50/40 dark:bg-emerald-950/20"
+                      : "border-brand/30 bg-brand-tint/60 dark:bg-brand-tint/40"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -177,7 +177,7 @@ export function NotificationBell({ userRole }: NotificationBellProps) {
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{item.title}</span>
                         {!item.isRead && (
-                          <Badge className="bg-emerald-600 text-[10px] text-white">
+                          <Badge className="bg-brand text-[10px] text-brand-foreground">
                             New
                           </Badge>
                         )}
@@ -199,7 +199,7 @@ export function NotificationBell({ userRole }: NotificationBellProps) {
                               handleMarkRead(item);
                               setOpen(false);
                             }}
-                            className="text-xs font-medium text-emerald-600 hover:underline"
+                            className="text-xs font-medium text-brand hover:underline"
                           >
                             View Request
                           </Link>

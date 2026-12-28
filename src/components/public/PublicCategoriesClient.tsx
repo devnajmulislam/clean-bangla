@@ -90,12 +90,12 @@ export function PublicCategoriesClient() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search waste categories..."
               aria-label="Search waste categories"
-              className="w-full rounded-xl border border-input bg-background py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="w-full rounded-xl border border-input bg-background py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
           <button
             type="submit"
-            className="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            className="shrink-0 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground transition hover:bg-brand-hover"
           >
             Search
           </button>
@@ -120,7 +120,7 @@ export function PublicCategoriesClient() {
               setSortOrder(order);
               setPage(1);
             }}
-            className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none sm:flex-initial"
+            className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-brand focus:outline-none sm:flex-initial"
           >
             <option value="name:asc">Name (A-Z)</option>
             <option value="name:desc">Name (Z-A)</option>
@@ -158,7 +158,7 @@ export function PublicCategoriesClient() {
         </div>
       ) : categories.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center">
-          <Leaf className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+          <Leaf className="mx-auto h-8 w-8 text-brand" />
           <h2 className="mt-3 text-base font-semibold text-foreground">
             No active waste categories found
           </h2>
@@ -190,7 +190,7 @@ export function PublicCategoriesClient() {
             {categories.map((category) => (
               <article
                 key={category.id}
-                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-emerald-500/50 hover:shadow-md"
+                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-brand/45 hover:shadow-md"
               >
                 <div className="relative h-48 w-full bg-muted">
                   <Image
@@ -207,7 +207,7 @@ export function PublicCategoriesClient() {
                     <h2 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-lg font-semibold text-foreground">
                       {category.name}
                     </h2>
-                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="shrink-0 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">
                       BDT {category.pricePerKg}/kg
                     </span>
                   </div>
@@ -234,7 +234,7 @@ export function PublicCategoriesClient() {
                   <div className="mt-5 border-t border-border pt-4">
                     <Link
                       href="/dashboard/request-pickup"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-hover"
                     >
                       Request Pickup
                       <ArrowRight className="h-4 w-4" />

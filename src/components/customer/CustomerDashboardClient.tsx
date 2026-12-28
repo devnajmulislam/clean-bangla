@@ -80,28 +80,21 @@ const CARD_VISUAL_STYLES: Record<
       "hover:border-orange-500/40 dark:hover:border-orange-400/40",
   },
   completed: {
-    iconWrapClass:
-      "bg-[#016300]/12 text-[#016300] dark:bg-[#49C843]/15 dark:text-[#72DF60]",
-    accentBorderClass:
-      "hover:border-[#016300]/45 dark:hover:border-[#49C843]/45",
+    iconWrapClass: "bg-brand/12 text-brand",
+    accentBorderClass: "hover:border-brand/45",
   },
   totalRequests: {
-    iconWrapClass:
-      "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400",
-    accentBorderClass:
-      "hover:border-emerald-500/40 dark:hover:border-emerald-400/40",
+    iconWrapClass: "bg-brand-secondary/12 text-brand-secondary",
+    accentBorderClass: "hover:border-brand-secondary/40",
   },
   totalAmountPaid: {
-    iconWrapClass:
-      "bg-[#016300]/12 text-[#016300] dark:bg-[#49C843]/15 dark:text-[#72DF60]",
-    accentBorderClass:
-      "hover:border-[#016300]/45 dark:hover:border-[#49C843]/45",
-    valueClass: "text-[#016300] dark:text-[#72DF60]",
+    iconWrapClass: "bg-brand/12 text-brand",
+    accentBorderClass: "hover:border-brand/45",
+    valueClass: "text-brand",
   },
   collectedWeight: {
-    iconWrapClass:
-      "bg-teal-500/12 text-teal-600 dark:bg-teal-400/15 dark:text-teal-400",
-    accentBorderClass: "hover:border-teal-500/40 dark:hover:border-teal-400/40",
+    iconWrapClass: "bg-brand-secondary/12 text-brand-secondary",
+    accentBorderClass: "hover:border-brand-secondary/40",
   },
 };
 
@@ -185,10 +178,10 @@ export function CustomerDashboardClient({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Header Banner */}
-      <section className="rounded-xl border border-border/80 bg-gradient-to-r from-[#016300]/10 via-card to-card p-5 shadow-2xs dark:from-[#49C843]/14 dark:via-card dark:to-card sm:p-6">
+      <section className="rounded-xl border border-border/80 bg-gradient-to-r from-brand-tint/85 via-card to-card p-5 shadow-2xs dark:from-brand-tint/50 dark:via-card dark:to-card sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#016300]/25 bg-[#016300]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#016300] dark:border-[#49C843]/30 dark:bg-[#49C843]/15 dark:text-[#72DF60]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand">
               <Leaf className="h-3 w-3 shrink-0" />
               <span>Eco Recycling Overview</span>
             </div>
@@ -208,7 +201,7 @@ export function CustomerDashboardClient({
             href="/dashboard/request-pickup"
             className={cn(
               buttonVariants({ variant: "default", size: "lg" }),
-              "w-full shrink-0 gap-2 bg-[#016300] px-4 text-white shadow-xs hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60] sm:w-auto",
+              "w-full shrink-0 gap-2 bg-brand px-4 text-brand-foreground shadow-xs hover:bg-brand-hover sm:w-auto",
             )}
           >
             <PlusCircle className="h-4 w-4" />
@@ -367,7 +360,7 @@ export function CustomerDashboardClient({
         <Card className="min-w-0">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#016300]/12 text-[#016300] dark:bg-[#49C843]/15 dark:text-[#72DF60]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand/12 text-brand">
                 <Bell className="h-4 w-4" />
               </span>
               <span>Recent Notifications</span>
@@ -420,7 +413,7 @@ export function CustomerDashboardClient({
                       "rounded-lg border p-3 text-sm transition-colors",
                       n.isRead
                         ? "border-border bg-background/80"
-                        : "border-[#016300]/30 bg-[#016300]/6 dark:border-[#49C843]/30 dark:bg-[#49C843]/10",
+                        : "border-brand/30 bg-brand-tint/60 dark:bg-brand-tint/40",
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -428,7 +421,7 @@ export function CustomerDashboardClient({
                         {n.title}
                       </p>
                       {!n.isRead && (
-                        <Badge className="shrink-0 bg-[#016300] text-[10px] text-white hover:bg-[#016300] dark:bg-[#49C843] dark:text-slate-950">
+                        <Badge className="shrink-0 bg-brand text-[10px] text-brand-foreground hover:bg-brand">
                           New
                         </Badge>
                       )}
@@ -503,7 +496,7 @@ export function CustomerDashboardClient({
                 href="/dashboard/request-pickup"
                 className={cn(
                   buttonVariants({ variant: "default", size: "sm" }),
-                  "bg-[#016300] text-white hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60]",
+                  "bg-brand text-brand-foreground hover:bg-brand-hover",
                 )}
               >
                 Schedule Your First Pickup
@@ -576,7 +569,7 @@ export function CustomerDashboardClient({
                     </div>
                     <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                       <div className="text-left sm:text-right">
-                        <span className="block text-sm font-semibold tabular-nums text-[#016300] dark:text-[#72DF60]">
+                        <span className="block text-sm font-semibold tabular-nums text-brand">
                           {pricing.feeText}
                         </span>
                         <span className="block text-xs text-muted-foreground">

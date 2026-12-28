@@ -228,7 +228,7 @@ export function AdminDashboardStatsClient() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {item.label}
                 </CardTitle>
-                <Icon className="h-4 w-4 text-emerald-600" />
+                <Icon className="h-4 w-4 text-brand" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
@@ -267,7 +267,7 @@ export function AdminDashboardStatsClient() {
               label: m.month,
               value: m.count,
             }))}
-            barColorClass="bg-emerald-600"
+            barColorClass="bg-brand"
           />
 
           <MonthlyTrendChart
@@ -278,7 +278,7 @@ export function AdminDashboardStatsClient() {
               value: m.revenue,
               formattedValue: `৳${m.revenue.toFixed(0)}`,
             }))}
-            barColorClass="bg-teal-600"
+            barColorClass="bg-brand-secondary"
             emptyMessage="No verified payments recorded for the selected range."
           />
 

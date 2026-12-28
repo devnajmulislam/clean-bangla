@@ -48,29 +48,29 @@ export function Footer() {
           <h3 className="text-sm font-semibold text-foreground">Quick Links</h3>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>
-              <Link href="/" className="hover:text-emerald-600">
+              <Link href="/" className="hover:text-brand">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/about" className="hover:text-emerald-600">
+              <Link href="/about" className="hover:text-brand">
                 About Us
               </Link>
             </li>
             <li>
-              <Link href="/services" className="hover:text-emerald-600">
+              <Link href="/services" className="hover:text-brand">
                 Services &amp; Coverage
               </Link>
             </li>
             <li>
-              <Link href="/waste-categories" className="hover:text-emerald-600">
+              <Link href="/waste-categories" className="hover:text-brand">
                 Waste Categories
               </Link>
             </li>
             <li>
               <Link
                 href="/dashboard/request-pickup"
-                className="hover:text-emerald-600"
+                className="hover:text-brand"
               >
                 Request Pickup
               </Link>
@@ -89,7 +89,7 @@ export function Footer() {
                 <li key={cat.id} className="min-w-0">
                   <Link
                     href="/waste-categories"
-                    className="block break-words [overflow-wrap:anywhere] hover:text-emerald-600"
+                    className="block break-words [overflow-wrap:anywhere] hover:text-brand"
                   >
                     {cat.name}
                   </Link>
@@ -99,7 +99,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/waste-categories"
-                  className="hover:text-emerald-600"
+                  className="hover:text-brand"
                 >
                   Browse Active Categories
                 </Link>
@@ -113,11 +113,11 @@ export function Footer() {
           <h3 className="text-sm font-semibold text-foreground">Contact</h3>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li className="flex min-w-0 items-center gap-2">
-              <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <Mail className="h-3.5 w-3.5 shrink-0 text-brand" />
               <span className="break-words [overflow-wrap:anywhere]">contact@cleanbangla.example</span>
             </li>
             <li className="flex items-center gap-2">
-              <Phone className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <Phone className="h-3.5 w-3.5 shrink-0 text-brand" />
               <span>+880 1700-000000</span>
             </li>
           </ul>
@@ -129,7 +129,7 @@ export function Footer() {
                 href="#social-x"
                 aria-label="CleanBangla on X"
                 title="X (Placeholder)"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition hover:border-emerald-600 hover:text-emerald-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition hover:border-brand hover:text-brand"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -143,7 +143,7 @@ export function Footer() {
                 href="#social-facebook"
                 aria-label="CleanBangla on Facebook"
                 title="Facebook (Placeholder)"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-xs font-bold text-muted-foreground transition hover:border-emerald-600 hover:text-emerald-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-xs font-bold text-muted-foreground transition hover:border-brand hover:text-brand"
               >
                 f
               </a>
@@ -151,7 +151,7 @@ export function Footer() {
                 href="#social-linkedin"
                 aria-label="CleanBangla on LinkedIn"
                 title="LinkedIn (Placeholder)"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-xs font-bold text-muted-foreground transition hover:border-emerald-600 hover:text-emerald-600"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-xs font-bold text-muted-foreground transition hover:border-brand hover:text-brand"
               >
                 in
               </a>
@@ -167,12 +167,12 @@ export function Footer() {
             Collection &amp; Recycling Platform.
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/privacy-policy" className="hover:text-emerald-600">
+            <Link href="/privacy-policy" className="hover:text-brand">
               Privacy Policy
             </Link>
             <Link
               href="/terms-and-conditions"
-              className="hover:text-emerald-600"
+              className="hover:text-brand"
             >
               Terms &amp; Conditions
             </Link>

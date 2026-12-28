@@ -244,7 +244,7 @@ export function CategoriesListClient() {
           </p>
         </div>
         <Link href="/admin/categories/create">
-          <Button className="gap-2 bg-emerald-600 text-white hover:bg-emerald-700">
+          <Button className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover">
             <Plus className="h-4 w-4" />
             Add Category
           </Button>
@@ -278,7 +278,7 @@ export function CategoriesListClient() {
               }}
               className={
                 statusFilter === status
-                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                   : ""
               }
             >
@@ -305,7 +305,7 @@ export function CategoriesListClient() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -348,14 +348,14 @@ export function CategoriesListClient() {
                           variant={cat.isActive ? "default" : "destructive"}
                           className={
                             cat.isActive
-                              ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                              ? "bg-brand text-brand-foreground hover:bg-brand"
                               : ""
                           }
                         >
                           {cat.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                      <p className="mt-1 text-sm font-medium text-brand">
                         ৳{cat.pricePerKg.toFixed(2)} / kg
                       </p>
                     </div>
@@ -519,7 +519,7 @@ export function CategoriesListClient() {
               <Button
                 type="submit"
                 disabled={isSavingEdit || isUploadingEditImg}
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {isSavingEdit ? "Saving..." : "Save Changes"}
               </Button>

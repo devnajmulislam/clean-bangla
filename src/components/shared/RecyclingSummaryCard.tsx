@@ -36,7 +36,7 @@ export function RecyclingSummaryCard({
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Recycle className="h-5 w-5 text-emerald-600" />
+            <Recycle className="h-5 w-5 text-brand" />
             <CardTitle className="text-base">Recycling Processing</CardTitle>
           </div>
           <Badge variant="secondary">
@@ -63,7 +63,7 @@ export function RecyclingSummaryCard({
                   variant={isProcessed ? "default" : "secondary"}
                   className={
                     isProcessed
-                      ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                      ? "bg-brand text-brand-foreground hover:bg-brand"
                       : ""
                   }
                 >

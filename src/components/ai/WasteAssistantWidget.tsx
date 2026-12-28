@@ -158,16 +158,16 @@ export function WasteAssistantWidget() {
           className="mb-3 flex h-[min(540px,calc(100vh-6rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-emerald-700 px-4 py-3 text-white dark:bg-emerald-800">
+          <div className="flex items-center justify-between bg-[#016300] px-4 py-3 text-white dark:bg-[#17301b] dark:border-b dark:border-border">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white dark:bg-brand/20 dark:text-brand">
                 <Bot className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold leading-tight">
+                <h2 className="text-sm font-semibold leading-tight text-white dark:text-foreground">
                   Waste Assistant
                 </h2>
-                <p className="text-[11px] text-emerald-100">
+                <p className="text-[11px] text-white/80 dark:text-muted-foreground">
                   Recycling &amp; pickup guidance
                 </p>
               </div>
@@ -178,7 +178,7 @@ export function WasteAssistantWidget() {
                 onClick={handleClearChat}
                 title="Clear chat"
                 aria-label="Clear chat"
-                className="rounded-lg p-1.5 text-emerald-100 transition hover:bg-emerald-600 hover:text-white"
+                className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -187,7 +187,7 @@ export function WasteAssistantWidget() {
                 onClick={() => setIsOpen(false)}
                 title="Close assistant"
                 aria-label="Close assistant"
-                className="rounded-lg p-1.5 text-emerald-100 transition hover:bg-emerald-600 hover:text-white"
+                className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white dark:text-muted-foreground dark:hover:bg-accent dark:hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -206,7 +206,7 @@ export function WasteAssistantWidget() {
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                       isUser
-                        ? "rounded-br-sm bg-emerald-700 text-white"
+                        ? "rounded-br-sm bg-brand text-brand-foreground"
                         : entry.isError
                           ? "rounded-bl-sm border border-destructive/30 bg-destructive/10 text-destructive"
                           : "rounded-bl-sm border border-border bg-card text-card-foreground shadow-xs"
@@ -232,7 +232,7 @@ export function WasteAssistantWidget() {
             {showSuggestions && (
               <div className="space-y-1.5 pt-1">
                 <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Sparkles className="h-3.5 w-3.5 text-brand" />
                   Suggested questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -241,7 +241,7 @@ export function WasteAssistantWidget() {
                       key={question}
                       type="button"
                       onClick={() => void submitMessage(question)}
-                      className="rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1 text-left text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
+                      className="rounded-full border border-brand/30 bg-brand-tint px-3 py-1 text-left text-xs font-medium text-brand transition hover:bg-accent"
                     >
                       {question}
                     </button>
@@ -253,7 +253,7 @@ export function WasteAssistantWidget() {
             {isLoading && (
               <div className="flex justify-start">
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-border bg-card px-3.5 py-2.5 text-sm text-muted-foreground shadow-xs">
-                  <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+                  <Loader2 className="h-4 w-4 animate-spin text-brand" />
                   <span>Thinking...</span>
                 </div>
               </div>
@@ -284,13 +284,13 @@ export function WasteAssistantWidget() {
                 maxLength={MAX_MESSAGE_LENGTH + 50}
                 placeholder="Ask about waste, recycling, or pickup..."
                 aria-label="Ask the Waste Assistant"
-                className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <button
                 type="submit"
                 disabled={isLoading}
                 aria-label="Send message"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -307,7 +307,7 @@ export function WasteAssistantWidget() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close Waste Assistant" : "Open Waste Assistant"}
-        className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 focus:ring-offset-background"
+        className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-brand-foreground shadow-lg transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
       >
         {isOpen ? (
           <>

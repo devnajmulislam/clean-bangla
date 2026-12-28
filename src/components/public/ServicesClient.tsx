@@ -88,7 +88,7 @@ export function ServicesClient() {
               key={stage.title}
               className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <Icon className="h-5 w-5" />
               </div>
               <h2 className="mt-4 break-words text-lg font-semibold text-foreground">
@@ -107,7 +107,7 @@ export function ServicesClient() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <MapPin className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <MapPin className="h-5 w-5 shrink-0 text-brand" />
               <span className="break-words">Supported Service Areas</span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -116,7 +116,7 @@ export function ServicesClient() {
           </div>
           <Link
             href="/dashboard/request-pickup"
-            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition hover:bg-brand-hover sm:w-auto"
           >
             Request Pickup
             <ArrowRight className="h-4 w-4" />
@@ -161,7 +161,7 @@ export function ServicesClient() {
                   <h3 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-base font-semibold text-foreground">
                     {area.name}
                   </h3>
-                  <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
                     Active
                   </span>
                 </div>
@@ -184,7 +184,7 @@ export function ServicesClient() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <Recycle className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <Recycle className="h-5 w-5 shrink-0 text-brand" />
               <span className="break-words">Active Waste Categories</span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -193,7 +193,7 @@ export function ServicesClient() {
           </div>
           <Link
             href="/waste-categories"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-hover"
           >
             Browse All Categories
             <ArrowRight className="h-4 w-4" />
@@ -234,7 +234,7 @@ export function ServicesClient() {
                   <h3 className="break-words [overflow-wrap:anywhere] text-sm font-semibold leading-snug text-foreground">
                     {cat.name}
                   </h3>
-                  <p className="mt-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-0.5 text-xs font-medium text-brand">
                     BDT {cat.pricePerKg}/kg
                   </p>
                 </div>

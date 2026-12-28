@@ -57,11 +57,11 @@ const DEFAULT_DEMO_ROLES: DemoRoleCardMeta[] = [
 function getRoleCardIcon(role: DemoRoleKey) {
   switch (role) {
     case "ADMIN":
-      return <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+      return <ShieldCheck className="h-4 w-4 text-brand" />;
     case "OPERATOR":
-      return <Truck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+      return <Truck className="h-4 w-4 text-brand" />;
     case "CUSTOMER":
-      return <UserIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+      return <UserIcon className="h-4 w-4 text-brand" />;
   }
 }
 
@@ -200,7 +200,7 @@ export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
           {successMessage && (
             <div
               role="status"
-              className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+              className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{successMessage}</span>
@@ -234,16 +234,16 @@ export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
                     onClick={() => {
                       void handleDemoCardClick(card);
                     }}
-                    className={`flex flex-col items-start gap-1 rounded-md border p-2.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600/40 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`flex flex-col items-start gap-1 rounded-md border p-2.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60 ${
                       isSelected
-                        ? "border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30"
-                        : "border-border bg-card hover:border-emerald-600/50 hover:bg-accent/50"
+                        ? "border-brand bg-brand-tint"
+                        : "border-border bg-card hover:border-brand/50 hover:bg-accent/50"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between gap-1.5">
                       <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                         {isCardLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                          <Loader2 className="h-4 w-4 animate-spin text-brand" />
                         ) : (
                           getRoleCardIcon(card.role)
                         )}
@@ -327,7 +327,7 @@ export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+            className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
           >
             {isLoading ? (
               <>
@@ -355,7 +355,7 @@ export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
             Don&apos;t have an account?{" "}
             <Link
               href="/register"
-              className="font-medium text-emerald-600 hover:underline"
+              className="font-medium text-brand hover:underline"
             >
               Create a Customer account
             </Link>

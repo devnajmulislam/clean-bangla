@@ -33,15 +33,15 @@ export default function AboutPage() {
   return (
     <main className="flex-1 bg-background py-12 sm:py-16">
       <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
-        <section className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-8 text-white sm:p-12">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-800/60 px-3 py-1 text-xs font-medium text-emerald-100">
-            <Leaf className="h-3.5 w-3.5 text-emerald-300" />
+        <section className="rounded-3xl border border-border/80 bg-gradient-to-br from-brand-tint via-card to-card p-8 shadow-xs dark:from-[#132517] dark:via-card dark:to-card sm:p-12">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+            <Leaf className="h-3.5 w-3.5" />
             About CleanBangla
           </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Making Responsible Waste Collection Simple and Transparent
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             CleanBangla is a Smart Waste Collection &amp; Recycling Platform
             designed to connect households and businesses with scheduled waste
             pickup, transparent weight-based pricing, and accountable recycling
@@ -50,14 +50,14 @@ export default function AboutPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/services"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground transition hover:bg-brand-hover"
             >
               Explore Services
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/waste-categories"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand/40 hover:bg-accent"
             >
               View Waste Categories
             </Link>
@@ -72,7 +72,7 @@ export default function AboutPage() {
                 key={pillar.title}
                 className="rounded-2xl border border-border bg-card p-6 shadow-xs"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h2 className="mt-4 text-lg font-semibold text-foreground">

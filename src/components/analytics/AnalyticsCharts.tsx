@@ -23,7 +23,7 @@ const STATUS_COLORS: Record<string, string> = {
   COLLECTED: "bg-cyan-500",
   AWAITING_PAYMENT: "bg-orange-500",
   PAID: "bg-teal-500",
-  COMPLETED: "bg-emerald-600",
+  COMPLETED: "bg-brand",
   CANCELLED: "bg-slate-400",
 };
 
@@ -43,7 +43,7 @@ export function StatusBarChart({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <BarChart3 className="h-4 w-4 text-emerald-600" />
+          <BarChart3 className="h-4 w-4 text-brand" />
           {title}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -57,8 +57,7 @@ export function StatusBarChart({
           <div className="space-y-2.5">
             {data.map((item) => {
               const pct = Math.round((item.count / maxCount) * 100);
-              const colorClass =
-                STATUS_COLORS[item.status] ?? "bg-emerald-600";
+              const colorClass = STATUS_COLORS[item.status] ?? "bg-brand";
               return (
                 <div key={item.status} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
@@ -97,7 +96,7 @@ export function MonthlyTrendChart({
   title,
   description,
   data,
-  barColorClass = "bg-emerald-600",
+  barColorClass = "bg-brand",
   emptyMessage = "No monthly data available for the selected range.",
 }: MonthlyTrendChartProps) {
   const maxVal = Math.max(1, ...data.map((d) => d.value));
@@ -106,7 +105,7 @@ export function MonthlyTrendChart({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <TrendingUp className="h-4 w-4 text-emerald-600" />
+          <TrendingUp className="h-4 w-4 text-brand" />
           {title}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -175,7 +174,7 @@ export function RecyclingSplitChart({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <PieChart className="h-4 w-4 text-emerald-600" />
+          <PieChart className="h-4 w-4 text-brand" />
           {title}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -206,7 +205,7 @@ export function RecyclingSplitChart({
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#059669"
+                  className="stroke-brand"
                   strokeWidth="12"
                   strokeDasharray={`${recyclableDash} ${circumference}`}
                   strokeLinecap="round"
@@ -221,9 +220,9 @@ export function RecyclingSplitChart({
             </div>
 
             <div className="flex-1 space-y-3 text-sm w-full">
-              <div className="flex items-center justify-between rounded-lg border border-emerald-600/20 bg-emerald-50/70 px-3 py-2 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
-                <span className="flex items-center gap-2 font-medium">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              <div className="flex items-center justify-between rounded-lg border border-brand/25 bg-brand-tint px-3 py-2 text-foreground">
+                <span className="flex items-center gap-2 font-medium text-brand">
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand" />
                   Recyclable
                 </span>
                 <span className="font-semibold">
@@ -264,7 +263,7 @@ export function WasteByCategoryChart({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Layers className="h-4 w-4 text-emerald-600" />
+          <Layers className="h-4 w-4 text-brand" />
           Waste by Category
         </CardTitle>
         <CardDescription>
@@ -294,7 +293,7 @@ export function WasteByCategoryChart({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-emerald-600"
+                      className="h-full rounded-full bg-brand"
                       style={{
                         width: `${item.collectedWeight === 0 ? 0 : Math.max(4, pct)}%`,
                       }}
@@ -327,7 +326,7 @@ export function AreaWiseStatsChart({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <MapPin className="h-4 w-4 text-emerald-600" />
+          <MapPin className="h-4 w-4 text-brand" />
           Area-wise Collection Statistics
         </CardTitle>
         <CardDescription>
@@ -356,7 +355,7 @@ export function AreaWiseStatsChart({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-teal-600"
+                      className="h-full rounded-full bg-brand-secondary"
                       style={{
                         width: `${area.totalRequests === 0 ? 0 : Math.max(4, pct)}%`,
                       }}
@@ -390,7 +389,7 @@ export function RecyclingCenterPerformanceChart({
     <Card className="lg:col-span-2">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Building2 className="h-4 w-4 text-emerald-600" />
+          <Building2 className="h-4 w-4 text-brand" />
           Recycling Center Performance
         </CardTitle>
         <CardDescription>
@@ -431,7 +430,7 @@ export function RecyclingCenterPerformanceChart({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-emerald-600"
+                      className="h-full rounded-full bg-brand"
                       style={{
                         width: `${center.totalProcessedWeight === 0 ? 0 : Math.max(4, pct)}%`,
                       }}

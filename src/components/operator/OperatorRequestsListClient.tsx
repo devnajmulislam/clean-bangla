@@ -176,7 +176,7 @@ export function OperatorRequestsListClient() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                      <p className="text-sm font-semibold text-brand">
                         ৳
                         {(req.finalTotalFee ?? req.estimatedTotalFee).toFixed(
                           2,

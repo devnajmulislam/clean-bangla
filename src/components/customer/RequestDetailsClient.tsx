@@ -246,7 +246,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               size="sm"
               onClick={handlePayNow}
               disabled={isPaying}
-              className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+              className="gap-1.5 bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isPaying ? (
                 <>
@@ -313,7 +313,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -343,7 +343,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-emerald-600" />
+              <MapPin className="h-4 w-4 text-brand" />
               Pickup Address
             </CardTitle>
           </CardHeader>
@@ -359,7 +359,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Calendar className="h-4 w-4 text-emerald-600" />
+              <Calendar className="h-4 w-4 text-brand" />
               Pickup Schedule
             </CardTitle>
           </CardHeader>
@@ -385,7 +385,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <UserCheck className="h-4 w-4 text-emerald-600" />
+                <UserCheck className="h-4 w-4 text-brand" />
                 Assigned Operator
               </CardTitle>
             </CardHeader>
@@ -396,7 +396,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
                   href={`tel:${operatorView.phone}`}
                   className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <Phone className="h-3.5 w-3.5 text-emerald-600" />
+                  <Phone className="h-3.5 w-3.5 text-brand" />
                   <span>{operatorView.phone}</span>
                 </a>
               ) : (
@@ -414,7 +414,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <PackageCheck className="h-4 w-4 text-emerald-600" />
+              <PackageCheck className="h-4 w-4 text-brand" />
               Collection Details
             </CardTitle>
             <CardDescription>
@@ -444,7 +444,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
                 <p className="text-xs font-medium text-muted-foreground">
                   Final Collection Fee
                 </p>
-                <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <p className="mt-1 text-sm font-semibold text-brand">
                   {metrics.finalFeeText ?? "Not finalized"}
                 </p>
               </div>
@@ -463,14 +463,14 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <ImageIcon className="h-3.5 w-3.5 text-emerald-600" />
+                    <ImageIcon className="h-3.5 w-3.5 text-brand" />
                     Collection Proof Photo
                   </p>
                   <a
                     href={proofImageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                   >
                     Open full image
                     <ExternalLink className="h-3 w-3" />
@@ -532,7 +532,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
                       {pricing.estimatedLine}
                     </p>
                     {pricing.actualWeightLine && (
-                      <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      <p className="text-xs font-medium text-brand">
                         {pricing.actualWeightLine}
                       </p>
                     )}
@@ -570,7 +570,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
                   Actual Collected Weight:{" "}
                   {metrics.actualWeightText ?? "Not recorded"}
                 </span>
-                <span className="text-emerald-700 dark:text-emerald-400">
+                <span className="text-brand">
                   {metrics.finalFeeText
                     ? `Final Total Fee: ${metrics.finalFeeText}`
                     : "Final Total Fee: Not finalized"}
@@ -591,7 +591,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="h-4 w-4 text-emerald-600" />
+            <Clock className="h-4 w-4 text-brand" />
             Status History
           </CardTitle>
         </CardHeader>
@@ -605,7 +605,7 @@ export function RequestDetailsClient({ requestId }: RequestDetailsClientProps) {
               {details.statusHistory.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex flex-col gap-1.5 border-l-2 border-emerald-600 pl-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                  className="flex flex-col gap-1.5 border-l-2 border-brand pl-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                 >
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">

@@ -195,7 +195,7 @@ export function CustomerProfileForm({
                 variant={profile.isActive ? "default" : "destructive"}
                 className={
                   profile.isActive
-                    ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                    ? "bg-brand text-brand-foreground hover:bg-brand"
                     : ""
                 }
               >
@@ -221,7 +221,7 @@ export function CustomerProfileForm({
           {successMessage && (
             <div
               role="status"
-              className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+              className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{successMessage}</span>
@@ -320,7 +320,7 @@ export function CustomerProfileForm({
           <Button
             type="submit"
             disabled={isSaving || !profile}
-            className="bg-emerald-600 text-white hover:bg-emerald-700"
+            className="bg-brand text-brand-foreground hover:bg-brand-hover"
           >
             {isSaving ? (
               <>

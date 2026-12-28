@@ -35,7 +35,7 @@ export default async function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <ClipboardList className="h-5 w-5 text-emerald-600" />
+              <ClipboardList className="h-5 w-5 text-brand" />
               Collection Requests
             </CardTitle>
             <CardDescription>
@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Users className="h-5 w-5 text-emerald-600" />
+              <Users className="h-5 w-5 text-brand" />
               Operator Directory
             </CardTitle>
             <CardDescription>
@@ -75,7 +75,7 @@ export default async function AdminDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <UserPlus className="h-5 w-5 text-emerald-600" />
+              <UserPlus className="h-5 w-5 text-brand" />
               Onboard New Operator
             </CardTitle>
             <CardDescription>
@@ -86,7 +86,7 @@ export default async function AdminDashboardPage() {
             <Link
               href="/admin/operators/create"
               className={buttonVariants({
-                className: "bg-emerald-600 text-white hover:bg-emerald-700",
+                className: "bg-brand text-brand-foreground hover:bg-brand-hover",
               })}
             >
               Create Operator

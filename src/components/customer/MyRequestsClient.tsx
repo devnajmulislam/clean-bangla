@@ -52,7 +52,7 @@ export function MyRequestsClient() {
           </p>
         </div>
         <Link href="/dashboard/request-pickup">
-          <Button className="gap-2 bg-emerald-600 text-white hover:bg-emerald-700">
+          <Button className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover">
             <PlusCircle className="h-4 w-4" />
             New Pickup Request
           </Button>
@@ -137,7 +137,7 @@ export function MyRequestsClient() {
             }
             className={
               filters.requestStatus === f.value
-                ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                 : ""
             }
           >
@@ -215,7 +215,7 @@ export function MyRequestsClient() {
 
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
                       <div className="text-left sm:text-right">
-                        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                        <p className="text-sm font-semibold text-brand">
                           {pricing.feeText}
                         </p>
                         <p className="text-xs text-muted-foreground">

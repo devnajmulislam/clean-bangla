@@ -87,9 +87,9 @@ export function Navbar({ initialUser }: NavbarProps) {
             <Link
               key={link.href}
               href={link.href}
-              className={`whitespace-nowrap text-sm font-medium transition-colors hover:text-[#016300] dark:hover:text-[#72DF60] ${
+              className={`whitespace-nowrap text-sm font-medium transition-colors hover:text-brand ${
                 pathname === link.href
-                  ? "text-[#016300] dark:text-[#72DF60]"
+                  ? "text-brand"
                   : "text-muted-foreground"
               }`}
             >
@@ -152,7 +152,7 @@ export function Navbar({ initialUser }: NavbarProps) {
                 className={buttonVariants({
                   size: "sm",
                   className:
-                    "bg-[#016300] text-white hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60]",
+                    "bg-brand text-brand-foreground hover:bg-brand-hover",
                 })}
               >
                 Register
@@ -184,9 +184,9 @@ export function Navbar({ initialUser }: NavbarProps) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`text-sm font-medium transition-colors hover:text-[#016300] dark:hover:text-[#72DF60] ${
+                className={`text-sm font-medium transition-colors hover:text-brand ${
                   pathname === link.href
-                    ? "text-[#016300] dark:text-[#72DF60]"
+                    ? "text-brand"
                     : "text-foreground"
                 }`}
               >
@@ -226,7 +226,7 @@ export function Navbar({ initialUser }: NavbarProps) {
                     className={buttonVariants({
                       size: "sm",
                       className:
-                        "w-full bg-[#016300] text-white hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60]",
+                        "w-full bg-brand text-brand-foreground hover:bg-brand-hover",
                     })}
                   >
                     Register

@@ -129,7 +129,7 @@ export function CreateOperatorForm() {
             {createdResult && (
               <div
                 role="status"
-                className="space-y-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                className="space-y-2 rounded-md border border-brand/30 bg-brand-tint p-4 text-sm text-brand"
               >
                 <div className="flex items-center gap-2 font-medium">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -206,7 +206,7 @@ export function CreateOperatorForm() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isLoading ? (
                 <>

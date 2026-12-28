@@ -195,7 +195,7 @@ export function AreasListClient() {
           </p>
         </div>
         <Link href="/admin/areas/create">
-          <Button className="gap-2 bg-emerald-600 text-white hover:bg-emerald-700">
+          <Button className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover">
             <Plus className="h-4 w-4" />
             Add Service Area
           </Button>
@@ -229,7 +229,7 @@ export function AreasListClient() {
               }}
               className={
                 statusFilter === status
-                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                   : ""
               }
             >
@@ -256,7 +256,7 @@ export function AreasListClient() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -285,7 +285,7 @@ export function AreasListClient() {
                 <CardHeader>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <CardTitle className="flex min-w-0 flex-1 items-center gap-2 text-lg">
-                      <MapPin className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <MapPin className="h-4 w-4 shrink-0 text-brand" />
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">
                         {area.name}
                       </span>
@@ -294,7 +294,7 @@ export function AreasListClient() {
                       variant={area.isActive ? "default" : "destructive"}
                       className={`shrink-0 ${
                         area.isActive
-                          ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                          ? "bg-brand text-brand-foreground hover:bg-brand"
                           : ""
                       }`}
                     >
@@ -428,7 +428,7 @@ export function AreasListClient() {
               <Button
                 type="submit"
                 disabled={isSavingEdit}
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {isSavingEdit ? "Saving..." : "Save Changes"}
               </Button>

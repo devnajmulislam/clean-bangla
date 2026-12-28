@@ -210,7 +210,7 @@ export function AdminRequestsListClient() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                      <p className="text-sm font-semibold text-brand">
                         ৳{req.estimatedTotalFee.toFixed(2)}
                       </p>
                       <p className="text-xs text-muted-foreground">

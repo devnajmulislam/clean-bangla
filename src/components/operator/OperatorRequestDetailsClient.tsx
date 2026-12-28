@@ -339,7 +339,7 @@ export function OperatorRequestDetailsClient({
               setErrorMessage(null);
               scheduleControllerRef.current?.open();
             }}
-            className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+            className="gap-1.5 bg-brand text-brand-foreground hover:bg-brand-hover"
           >
             <Calendar className="h-4 w-4" />
             Schedule Pickup
@@ -360,7 +360,7 @@ export function OperatorRequestDetailsClient({
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -390,7 +390,7 @@ export function OperatorRequestDetailsClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-emerald-600" />
+              <MapPin className="h-4 w-4 text-brand" />
               Pickup Address &amp; Schedule
             </CardTitle>
           </CardHeader>
@@ -419,7 +419,7 @@ export function OperatorRequestDetailsClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <PackageCheck className="h-5 w-5 text-emerald-600" />
+              <PackageCheck className="h-5 w-5 text-brand" />
               Record Waste Collection &amp; Actual Weights
             </CardTitle>
             <CardDescription>
@@ -497,7 +497,7 @@ export function OperatorRequestDetailsClient({
                   Preview Total Weight: {previewSummary.totalWeight.toFixed(2)}{" "}
                   kg
                 </span>
-                <span className="text-emerald-700 dark:text-emerald-400">
+                <span className="text-brand">
                   Estimated Final Fee: ৳{previewSummary.totalFee.toFixed(2)}
                 </span>
               </div>
@@ -561,7 +561,7 @@ export function OperatorRequestDetailsClient({
               <Button
                 type="submit"
                 disabled={isCollecting || isUploadingProof}
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {isCollecting ? (
                   <>
@@ -617,7 +617,7 @@ export function OperatorRequestDetailsClient({
                   ? `Actual Total: ${details.actualTotalWeight} kg`
                   : `Estimated Total: ${details.estimatedTotalWeight} kg`}
               </span>
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <span className="text-brand">
                 {details.finalTotalFee !== null
                   ? `Final Fee: ৳${details.finalTotalFee.toFixed(2)}`
                   : `Est. Fee: ৳${details.estimatedTotalFee.toFixed(2)}`}
@@ -653,7 +653,7 @@ export function OperatorRequestDetailsClient({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="h-4 w-4 text-emerald-600" />
+            <Clock className="h-4 w-4 text-brand" />
             Status History
           </CardTitle>
         </CardHeader>
@@ -661,7 +661,7 @@ export function OperatorRequestDetailsClient({
           {details.statusHistory.map((entry) => (
             <div
               key={entry.id}
-              className="flex items-start justify-between gap-4 border-l-2 border-emerald-600 pl-4"
+              className="flex items-start justify-between gap-4 border-l-2 border-brand pl-4"
             >
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
@@ -763,7 +763,7 @@ export function OperatorRequestDetailsClient({
               <Button
                 type="submit"
                 disabled={isScheduling}
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {isScheduling ? "Scheduling..." : "Confirm Schedule"}
               </Button>
@@ -830,7 +830,7 @@ export function OperatorRequestDetailsClient({
                   Total Weight:{" "}
                   {collectConfirmState.summary.totalWeight.toFixed(2)} kg
                 </span>
-                <span className="text-emerald-700 dark:text-emerald-400">
+                <span className="text-brand">
                   Server Fee Est.: ৳
                   {collectConfirmState.summary.totalFee.toFixed(2)}
                 </span>
@@ -854,7 +854,7 @@ export function OperatorRequestDetailsClient({
               type="button"
               onClick={handleConfirmCollection}
               disabled={isCollecting}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isCollecting ? (
                 <>

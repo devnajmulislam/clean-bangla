@@ -282,9 +282,8 @@ const REQUEST_STATUS_STYLES: Record<string, DashboardStatusPresentation> = {
   },
   COMPLETED: {
     label: "Completed",
-    badgeClass:
-      "border-[#016300]/35 bg-[#016300]/10 text-[#016300] dark:border-[#49C843]/40 dark:bg-[#49C843]/15 dark:text-[#72DF60]",
-    dotClass: "bg-[#016300] dark:bg-[#49C843]",
+    badgeClass: "border-brand/35 bg-brand/10 text-brand",
+    dotClass: "bg-brand",
   },
   REJECTED: {
     label: "Rejected",
@@ -315,9 +314,8 @@ const PAYMENT_STATUS_STYLES: Record<string, DashboardStatusPresentation> = {
   },
   PAID: {
     label: "Paid",
-    badgeClass:
-      "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-400/15 dark:text-emerald-300",
-    dotClass: "bg-emerald-600 dark:bg-emerald-400",
+    badgeClass: "border-brand/35 bg-brand/10 text-brand",
+    dotClass: "bg-brand",
   },
   FAILED: {
     label: "Payment Failed",

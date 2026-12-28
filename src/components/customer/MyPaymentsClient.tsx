@@ -40,7 +40,7 @@ function getStatusBadgeProps(status: PaymentRecordStatus) {
   if (status === "PAID") {
     return {
       variant: "default" as const,
-      className: "bg-emerald-600 text-white hover:bg-emerald-600",
+      className: "bg-brand text-brand-foreground hover:bg-brand",
     };
   }
   if (status === "FAILED" || status === "CANCELLED") {
@@ -128,7 +128,7 @@ export function MyPaymentsClient() {
             }
             className={
               filters.status === f.value
-                ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                 : ""
             }
           >
@@ -184,7 +184,7 @@ export function MyPaymentsClient() {
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <CreditCard className="h-4 w-4 text-emerald-600" />
+                        <CreditCard className="h-4 w-4 text-brand" />
                         <span className="font-mono text-sm font-semibold">
                           {p.transactionId}
                         </span>
@@ -200,7 +200,7 @@ export function MyPaymentsClient() {
                           Request:{" "}
                           <Link
                             href={`/dashboard/requests/${p.requestId}`}
-                            className="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                            className="font-mono font-medium text-brand hover:underline"
                           >
                             {p.requestNumber}
                           </Link>
@@ -229,7 +229,7 @@ export function MyPaymentsClient() {
 
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
                       <div className="text-left sm:text-right">
-                        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                        <p className="text-sm font-semibold text-brand">
                           {display.amountText}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -336,7 +336,7 @@ export function MyPaymentsClient() {
               </div>
               <div className="flex items-center justify-between gap-4 px-3 py-2.5">
                 <span className="text-muted-foreground">Amount</span>
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="font-semibold text-brand">
                   {selectedView.amountText}
                 </span>
               </div>
@@ -345,7 +345,7 @@ export function MyPaymentsClient() {
                 <Link
                   href={`/dashboard/requests/${selectedPayment.requestId}`}
                   onClick={() => modalControllerRef.current?.close()}
-                  className="font-mono font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                  className="font-mono font-medium text-brand hover:underline"
                 >
                   {selectedPayment.requestNumber}
                 </Link>

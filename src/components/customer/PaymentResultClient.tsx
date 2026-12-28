@@ -147,7 +147,7 @@ export function PaymentResultClient() {
       <CardHeader>
         <div className="flex items-center gap-2">
           {uiState === "PAID" ? (
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            <CheckCircle2 className="h-6 w-6 text-brand" />
           ) : uiState === "PENDING" ? (
             <Clock className="h-6 w-6 text-amber-600" />
           ) : uiState === "CANCELLED" ? (
@@ -233,7 +233,7 @@ export function PaymentResultClient() {
         )}
         {targetRequestId && (
           <Link href={`/dashboard/requests/${targetRequestId}`}>
-            <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
+            <Button className="bg-brand text-brand-foreground hover:bg-brand-hover">
               Back to Request
             </Button>
           </Link>

@@ -54,7 +54,7 @@ export function HomeCategoriesSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
               <Leaf className="h-3.5 w-3.5" />
               Active Waste Categories
             </span>
@@ -68,7 +68,7 @@ export function HomeCategoriesSection() {
           </div>
           <Link
             href="/waste-categories"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-hover"
           >
             View All Categories
             <ArrowRight className="h-4 w-4" />
@@ -116,7 +116,7 @@ export function HomeCategoriesSection() {
             {displayedCategories.map((category) => (
               <article
                 key={category.id}
-                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-emerald-500/50 hover:shadow-md"
+                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-brand/45 hover:shadow-md"
               >
                 <div className="relative h-48 w-full bg-muted">
                   <Image
@@ -133,7 +133,7 @@ export function HomeCategoriesSection() {
                     <h3 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-lg font-semibold text-foreground">
                       {category.name}
                     </h3>
-                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="shrink-0 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">
                       BDT {category.pricePerKg}/kg
                     </span>
                   </div>

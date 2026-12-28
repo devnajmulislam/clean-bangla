@@ -271,7 +271,7 @@ export function AdminRequestDetailsClient({
               setErrorMessage(null);
               setApproveOpen(true);
             }}
-            className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+            className="gap-1.5 bg-brand text-brand-foreground hover:bg-brand-hover"
           >
             <CheckCircle2 className="h-4 w-4" />
             Approve
@@ -340,7 +340,7 @@ export function AdminRequestDetailsClient({
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -372,7 +372,7 @@ export function AdminRequestDetailsClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-emerald-600" />
+              <MapPin className="h-4 w-4 text-brand" />
               Pickup &amp; Schedule
             </CardTitle>
           </CardHeader>
@@ -398,7 +398,7 @@ export function AdminRequestDetailsClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <UserCheck className="h-4 w-4 text-emerald-600" />
+              <UserCheck className="h-4 w-4 text-brand" />
               Assigned Operator
             </CardTitle>
           </CardHeader>
@@ -459,7 +459,7 @@ export function AdminRequestDetailsClient({
           ))}
           <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold">
             <span>Total Estimated ({details.estimatedTotalWeight} kg)</span>
-            <span className="text-emerald-700 dark:text-emerald-400">
+            <span className="text-brand">
               ৳{details.estimatedTotalFee.toFixed(2)}
             </span>
           </div>
@@ -476,7 +476,7 @@ export function AdminRequestDetailsClient({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="h-4 w-4 text-emerald-600" />
+            <Clock className="h-4 w-4 text-brand" />
             Status History
           </CardTitle>
         </CardHeader>
@@ -484,7 +484,7 @@ export function AdminRequestDetailsClient({
           {details.statusHistory.map((entry) => (
             <div
               key={entry.id}
-              className="flex items-start justify-between gap-4 border-l-2 border-emerald-600 pl-4"
+              className="flex items-start justify-between gap-4 border-l-2 border-brand pl-4"
             >
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
@@ -539,7 +539,7 @@ export function AdminRequestDetailsClient({
               type="button"
               onClick={handleApprove}
               disabled={isSubmitting}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isSubmitting ? "Approving..." : "Confirm Approve"}
             </Button>
@@ -629,7 +629,7 @@ export function AdminRequestDetailsClient({
               type="button"
               onClick={handleAssign}
               disabled={isSubmitting || !selectedOperatorId}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isSubmitting ? "Assigning..." : "Assign Operator"}
             </Button>
@@ -679,7 +679,7 @@ export function AdminRequestDetailsClient({
               type="button"
               onClick={handleReassign}
               disabled={isSubmitting || !selectedOperatorId}
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {isSubmitting ? "Reassigning..." : "Confirm Reassign"}
             </Button>

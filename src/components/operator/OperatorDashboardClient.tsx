@@ -148,7 +148,7 @@ export function OperatorDashboardClient({
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   {item.label}
                 </CardTitle>
-                <Icon className="h-4 w-4 text-emerald-600" />
+                <Icon className="h-4 w-4 text-brand" />
               </CardHeader>
               <CardContent className="space-y-2">
                 <div
@@ -163,7 +163,7 @@ export function OperatorDashboardClient({
                 {item.href && (
                   <Link
                     href={item.href}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                   >
                     {item.linkLabel}
                     <ArrowRight className="h-3 w-3" />
@@ -254,7 +254,7 @@ export function OperatorDashboardClient({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="text-sm font-semibold text-brand">
                       ৳{(req.finalTotalFee ?? req.estimatedTotalFee).toFixed(2)}
                     </span>
                     <Link href={`/operator/requests/${req.id}`}>

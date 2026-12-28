@@ -135,7 +135,7 @@ export function OperatorDetailsClient({
                 <Badge
                   variant={operator.isActive ? "default" : "destructive"}
                   className={
-                    operator.isActive ? "bg-emerald-600 text-white" : ""
+                    operator.isActive ? "bg-brand text-brand-foreground hover:bg-brand" : ""
                   }
                 >
                   {operator.isActive ? "Active" : "Inactive"}
@@ -165,7 +165,7 @@ export function OperatorDetailsClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Total Assigned
             </CardTitle>
-            <ClipboardList className="h-4 w-4 text-emerald-600" />
+            <ClipboardList className="h-4 w-4 text-brand" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalAssigned}</div>
@@ -189,7 +189,7 @@ export function OperatorDetailsClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Completed
             </CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-brand" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.completed}</div>
@@ -201,7 +201,7 @@ export function OperatorDetailsClient({
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Collected Weight
             </CardTitle>
-            <Scale className="h-4 w-4 text-emerald-600" />
+            <Scale className="h-4 w-4 text-brand" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -246,7 +246,7 @@ export function OperatorDetailsClient({
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-emerald-700">
+                    <span className="text-sm font-semibold text-brand">
                       ৳{(req.finalTotalFee ?? req.estimatedTotalFee).toFixed(2)}
                     </span>
                     <Link href={`/admin/requests/${req.id}`}>

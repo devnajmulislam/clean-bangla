@@ -356,7 +356,7 @@ export function RequestPickupForm() {
     return (
       <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <div className="flex items-center gap-2 text-emerald-600">
+          <div className="flex items-center gap-2 text-brand">
             <CheckCircle2 className="h-6 w-6" />
             <CardTitle>Pickup Request Submitted!</CardTitle>
           </div>
@@ -380,14 +380,14 @@ export function RequestPickupForm() {
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Total Estimated Fee</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="font-semibold text-brand">
               ৳{submittedRequest.estimatedTotalFee.toFixed(2)}
             </span>
           </div>
         </CardContent>
         <CardFooter className="flex flex-wrap gap-3">
           <Link href={`/dashboard/requests/${submittedRequest.id}`}>
-            <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
+            <Button className="bg-brand text-brand-foreground hover:bg-brand-hover">
               View Request Details
             </Button>
           </Link>
@@ -423,7 +423,7 @@ export function RequestPickupForm() {
           <div
             key={num}
             className={`h-2 rounded-full ${
-              num <= step ? "bg-emerald-600" : "bg-muted"
+              num <= step ? "bg-brand" : "bg-muted"
             }`}
           />
         ))}
@@ -481,7 +481,7 @@ export function RequestPickupForm() {
                           key={cat.id}
                           className={`min-w-0 rounded-lg border p-4 transition-colors ${
                             isSelected
-                              ? "border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/20"
+                              ? "border-brand bg-brand-tint/60"
                               : "border-border"
                           }`}
                         >
@@ -516,7 +516,7 @@ export function RequestPickupForm() {
                               onClick={() => toggleCategory(cat.id)}
                               className={
                                 isSelected
-                                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                                   : ""
                               }
                             >
@@ -791,7 +791,7 @@ export function RequestPickupForm() {
                   ))}
                   <div className="flex justify-between border-t border-border pt-2 font-semibold">
                     <span>Total Estimated ({totalEstimatedWeight} kg)</span>
-                    <span className="text-emerald-700 dark:text-emerald-400">
+                    <span className="text-brand">
                       ৳{totalEstimatedFee.toFixed(2)}
                     </span>
                   </div>
@@ -840,7 +840,7 @@ export function RequestPickupForm() {
                 type="button"
                 disabled={isUploadingImage || isSubmitting}
                 onClick={handleNext}
-                className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+                className="gap-1.5 bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 Next
                 <ArrowRight className="h-4 w-4" />
@@ -852,7 +852,7 @@ export function RequestPickupForm() {
                   void handleSubmit();
                 }}
                 disabled={isSubmitting || isUploadingImage}
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
+                className="bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {isSubmitting ? (
                   <>

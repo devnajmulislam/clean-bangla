@@ -58,7 +58,7 @@ function AvatarImageOrInitials({
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-[#016300] font-semibold text-white shadow-xs dark:bg-[#49C843] dark:text-slate-950",
+        "flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-brand-foreground shadow-xs",
         sizeClass,
       )}
     >
@@ -200,9 +200,8 @@ export function ProfileDropdown({
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "group inline-flex items-center rounded-full border border-border/80 bg-background/90 text-left transition-all duration-150",
-          "hover:border-[#016300]/50 hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-          "dark:bg-card/80 dark:hover:border-[#49C843]/50 dark:hover:bg-muted/60",
-          open && "border-[#016300]/60 bg-muted/70 dark:border-[#49C843]/60",
+          "hover:border-brand/50 hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+          open && "border-brand/60 bg-muted/70",
           compact
             ? "h-8 gap-1 py-1 pl-1 pr-1.5 min-[400px]:gap-1.5 min-[400px]:pr-2"
             : "h-9 gap-2 py-1 pl-1.5 pr-2.5",
@@ -225,7 +224,7 @@ export function ProfileDropdown({
             <span className="truncate text-xs font-semibold text-foreground">
               {user.name}
             </span>
-            <span className="truncate text-[10px] font-medium uppercase tracking-wide text-[#016300] dark:text-[#72DF60]">
+            <span className="truncate text-[10px] font-medium uppercase tracking-wide text-brand">
               {roleLabel}
             </span>
           </span>
@@ -270,7 +269,7 @@ export function ProfileDropdown({
               </p>
               <Badge
                 variant="secondary"
-                className="mt-1 h-4 gap-1 rounded-full bg-[#016300]/10 px-2 text-[10px] font-semibold uppercase tracking-wide text-[#016300] dark:bg-[#49C843]/15 dark:text-[#72DF60]"
+                className="mt-1 h-4 gap-1 rounded-full bg-brand/10 px-2 text-[10px] font-semibold uppercase tracking-wide text-brand"
               >
                 <ShieldCheck className="h-2.5 w-2.5" />
                 {roleLabel}

@@ -128,7 +128,7 @@ export function CustomerSidebar() {
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-[#016300] text-white shadow-xs dark:bg-[#49C843] dark:text-slate-950"
+                  ? "bg-brand text-brand-foreground shadow-xs"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >

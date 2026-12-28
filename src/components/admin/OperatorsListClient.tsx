@@ -195,7 +195,7 @@ export function OperatorsListClient() {
           </p>
         </div>
         <Link href="/admin/operators/create">
-          <Button className="gap-2 bg-emerald-600 text-white hover:bg-emerald-700">
+          <Button className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover">
             <UserPlus className="h-4 w-4" />
             Create Operator
           </Button>
@@ -229,7 +229,7 @@ export function OperatorsListClient() {
               }}
               className={
                 statusFilter === status
-                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                   : ""
               }
             >
@@ -268,7 +268,7 @@ export function OperatorsListClient() {
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 rounded-md border border-brand/30 bg-brand-tint p-3 text-sm text-brand"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
@@ -329,7 +329,7 @@ export function OperatorsListClient() {
                 <Button
                   type="submit"
                   disabled={isSavingEdit}
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="bg-brand text-brand-foreground hover:bg-brand-hover"
                 >
                   {isSavingEdit ? "Saving..." : "Save Changes"}
                 </Button>
@@ -370,7 +370,7 @@ export function OperatorsListClient() {
                           variant={op.isActive ? "default" : "destructive"}
                           className={
                             op.isActive
-                              ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                              ? "bg-brand text-brand-foreground hover:bg-brand"
                               : ""
                           }
                         >
