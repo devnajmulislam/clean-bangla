@@ -481,6 +481,7 @@ test("Dashboard loading and error states avoid misleading 0s and recover cleanly
         approved: 1,
         scheduled: 1,
         collected: 0,
+        collectedRequests: 2,
         awaitingPayment: 0,
         paidAwaitingProcessing: 1,
         pendingRequests: 2,
@@ -489,6 +490,15 @@ test("Dashboard loading and error states avoid misleading 0s and recover cleanly
         totalRecyclableWeight: 10,
         totalNonRecyclableWeight: 2.5,
         requestsByStatus: [],
+        wasteCategoryDistribution: [
+          {
+            categoryName: "Plastic",
+            collectedWeight: 8,
+            recyclableWeight: 6,
+            nonRecyclableWeight: 2,
+            itemCount: 2,
+          },
+        ],
       };
     },
     async () => ({ data: [], meta: { page: 1, limit: 5, total: 0, totalPages: 1 } }),
@@ -517,5 +527,13 @@ test("Dashboard loading and error states avoid misleading 0s and recover cleanly
   assert.equal(loading, false);
   assert.equal(error, null);
   assert.equal(stats.totalAssigned, 4);
+  assert.equal(stats.wasteCategoryDistribution.length, 1);
+
+  const loadedCards = buildOperatorStatCards(stats, false);
+  assert.equal(loadedCards.length, 10);
+  assert.equal(
+    loadedCards.find((c) => c.label === "Collected Requests")?.value,
+    "2",
+  );
   controller.dispose();
 });

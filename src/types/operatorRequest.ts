@@ -6,11 +6,20 @@ import type {
   RequestStatusHistoryItem,
 } from "@/types/collectionRequest";
 
+export interface OperatorWasteCategoryStat {
+  categoryName: string;
+  collectedWeight: number;
+  recyclableWeight: number;
+  nonRecyclableWeight: number;
+  itemCount: number;
+}
+
 export interface OperatorDashboardStats {
   totalAssigned: number;
   approved: number;
   scheduled: number;
   collected: number;
+  collectedRequests?: number;
   awaitingPayment: number;
   paidAwaitingProcessing: number;
   pendingRequests: number;
@@ -19,6 +28,7 @@ export interface OperatorDashboardStats {
   totalRecyclableWeight: number;
   totalNonRecyclableWeight: number;
   requestsByStatus: Array<{ status: string; count: number }>;
+  wasteCategoryDistribution?: OperatorWasteCategoryStat[];
 }
 
 export interface OperatorCollectionRequest extends CollectionRequest {

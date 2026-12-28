@@ -83,7 +83,8 @@ export function AdminRequestsListClient() {
         <div className="relative lg:col-span-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by request number..."
+            placeholder="Search by request number or customer name..."
+            aria-label="Search by request number or customer name"
             value={search}
             onChange={(e) => {
               setPage(1);

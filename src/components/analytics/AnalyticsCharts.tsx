@@ -248,6 +248,8 @@ export function RecyclingSplitChart({
 
 export function WasteByCategoryChart({
   data,
+  title = "Waste by Category",
+  description = "Collected, recyclable, and non-recyclable weight (kg) per category",
 }: {
   data: Array<{
     categoryName: string;
@@ -256,6 +258,8 @@ export function WasteByCategoryChart({
     nonRecyclableWeight: number;
     itemCount: number;
   }>;
+  title?: string;
+  description?: string;
 }) {
   const maxWeight = Math.max(1, ...data.map((d) => d.collectedWeight));
 
@@ -264,11 +268,9 @@ export function WasteByCategoryChart({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Layers className="h-4 w-4 text-brand" />
-          Waste by Category
+          {title}
         </CardTitle>
-        <CardDescription>
-          Collected, recyclable, and non-recyclable weight (kg) per category
-        </CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         {data.length === 0 ? (

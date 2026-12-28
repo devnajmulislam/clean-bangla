@@ -31,8 +31,8 @@ export function formatOperatorMetricValue(
 }
 
 /**
- * Builds the 9 Operator dashboard stat cards and includes the link from
- * "Paid (To Process)" to `/operator/recycling`.
+ * Builds the Operator dashboard stat cards, including "Collected Requests"
+ * and the link from "Paid (To Process)" to `/operator/recycling`.
  */
 export function buildOperatorStatCards(
   stats: OperatorDashboardStats | null,
@@ -45,6 +45,18 @@ export function buildOperatorStatCards(
     { label: "Total Assigned", ...metric((s) => String(s.totalAssigned)) },
     { label: "Pending (Approved)", ...metric((s) => String(s.approved)) },
     { label: "Scheduled Pickups", ...metric((s) => String(s.scheduled)) },
+    {
+      label: "Collected Requests",
+      ...metric((s) =>
+        String(
+          s.collectedRequests ??
+            s.collected +
+              s.awaitingPayment +
+              s.paidAwaitingProcessing +
+              s.completed,
+        ),
+      ),
+    },
     { label: "Awaiting Payment", ...metric((s) => String(s.awaitingPayment)) },
     {
       label: "Paid (To Process)",

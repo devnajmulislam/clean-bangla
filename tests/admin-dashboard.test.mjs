@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildAdminDashboardMetricCards,
+} from "../src/lib/admin-dashboard.ts";
+import {
   createPaginatedListController,
   resolvePaginationAfterDelete,
   SEARCH_DEBOUNCE_MS,
@@ -410,4 +413,59 @@ test("resolvePaginationAfterDelete updates totals and steps back when last item 
     total: 0,
     totalPages: 1,
   });
+});
+
+test("buildAdminDashboardMetricCards reuses analytics data for Pending Requests and Scheduled Pickups", () => {
+  const placeholderCards = buildAdminDashboardMetricCards(null);
+  assert.equal(placeholderCards.length, 10);
+  assert.equal(
+    placeholderCards.find((c) => c.label === "Pending Requests")?.value,
+    "—",
+  );
+  assert.equal(
+    placeholderCards.find((c) => c.label === "Scheduled Pickups")?.value,
+    "—",
+  );
+
+  const populatedCards = buildAdminDashboardMetricCards({
+    summary: {
+      totalRequests: 25,
+      completedRequests: 11,
+      totalCustomers: 18,
+      activeOperators: 5,
+      totalVerifiedRevenue: 4520.5,
+      totalCollectedWeight: 192.4,
+      totalRecyclableWeight: 140.2,
+      totalNonRecyclableWeight: 52.2,
+    },
+    requestsByStatus: [
+      { status: "REQUESTED", count: 6 },
+      { status: "APPROVED", count: 3 },
+      { status: "SCHEDULED", count: 4 },
+      { status: "COMPLETED", count: 11 },
+    ],
+    monthlyRequestTrends: [],
+    monthlyRevenueTrends: [],
+    recyclingBreakdown: { recyclableWeight: 140.2, nonRecyclableWeight: 52.2 },
+    wasteByCategory: [],
+    areaWiseStats: [],
+    recyclingCenterPerformance: [],
+  });
+
+  assert.equal(
+    populatedCards.find((c) => c.label === "Pending Requests")?.value,
+    "6",
+  );
+  assert.equal(
+    populatedCards.find((c) => c.label === "Scheduled Pickups")?.value,
+    "4",
+  );
+  assert.equal(
+    populatedCards.find((c) => c.label === "Total Requests")?.value,
+    "25",
+  );
+  assert.equal(
+    populatedCards.find((c) => c.label === "Verified Revenue")?.value,
+    "BDT 4,520.50",
+  );
 });

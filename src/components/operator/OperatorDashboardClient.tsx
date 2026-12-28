@@ -11,6 +11,7 @@ import {
   Clock,
   CreditCard,
   Loader2,
+  Package,
   PackageCheck,
   Recycle,
   RefreshCw,
@@ -21,6 +22,7 @@ import {
 import {
   RecyclingSplitChart,
   StatusBarChart,
+  WasteByCategoryChart,
 } from "@/components/analytics/AnalyticsCharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,6 +52,7 @@ const CARD_ICONS: Record<string, typeof ClipboardList> = {
   "Total Assigned": ClipboardList,
   "Pending (Approved)": Clock,
   "Scheduled Pickups": Truck,
+  "Collected Requests": Package,
   "Awaiting Payment": CreditCard,
   "Paid (To Process)": PackageCheck,
   Completed: CheckCircle2,
@@ -177,17 +180,24 @@ export function OperatorDashboardClient({
 
       {/* Charts */}
       {stats ? (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <StatusBarChart
-            title="Assigned Requests by Status"
-            description="Workflow distribution for your assigned pickups"
-            data={stats.requestsByStatus}
-          />
-          <RecyclingSplitChart
-            title="Your Processed Recycling Breakdown"
-            description="Recyclable vs. non-recyclable weight from your assigned requests"
-            recyclableWeight={stats.totalRecyclableWeight}
-            nonRecyclableWeight={stats.totalNonRecyclableWeight}
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <StatusBarChart
+              title="Assigned Requests by Status"
+              description="Workflow distribution for your assigned pickups"
+              data={stats.requestsByStatus}
+            />
+            <RecyclingSplitChart
+              title="Your Processed Recycling Breakdown"
+              description="Recyclable vs. non-recyclable weight from your assigned requests"
+              recyclableWeight={stats.totalRecyclableWeight}
+              nonRecyclableWeight={stats.totalNonRecyclableWeight}
+            />
+          </div>
+          <WasteByCategoryChart
+            title="Waste Category Distribution"
+            description={`Collected, recyclable, and non-recyclable weight per category (Total collected: ${stats.totalCollectedWeight.toFixed(2)} kg)`}
+            data={stats.wasteCategoryDistribution ?? []}
           />
         </div>
       ) : isLoading ? (

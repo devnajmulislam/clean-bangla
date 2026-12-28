@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   Banknote,
+  Calendar,
   CheckCircle2,
   ClipboardList,
+  Clock,
   Loader2,
   Recycle,
   RefreshCw,
@@ -24,8 +26,25 @@ import {
 } from "@/components/analytics/AnalyticsCharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  buildAdminDashboardMetricCards,
+  type AdminDashboardMetricKey,
+} from "@/lib/admin-dashboard";
 import { getAdminAnalytics } from "@/services/adminRequest.service";
 import type { AdminAnalytics } from "@/types/adminRequest";
+
+const METRIC_ICONS: Record<AdminDashboardMetricKey, typeof ClipboardList> = {
+  totalRequests: ClipboardList,
+  pendingRequests: Clock,
+  scheduledPickups: Calendar,
+  completedRequests: CheckCircle2,
+  totalCustomers: Users,
+  activeOperators: UserCheck,
+  totalVerifiedRevenue: Banknote,
+  totalCollectedWeight: Scale,
+  totalRecyclableWeight: Recycle,
+  totalNonRecyclableWeight: Trash2,
+};
 
 export function AdminDashboardStatsClient() {
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
@@ -93,57 +112,10 @@ export function AdminDashboardStatsClient() {
     setAppliedRange({});
   };
 
-  const summary = analytics?.summary;
-
-  const metricCards = [
-    {
-      label: "Total Requests",
-      value: summary ? String(summary.totalRequests) : "—",
-      icon: ClipboardList,
-    },
-    {
-      label: "Completed Requests",
-      value: summary ? String(summary.completedRequests) : "—",
-      icon: CheckCircle2,
-    },
-    {
-      label: "Total Customers",
-      value: summary ? String(summary.totalCustomers) : "—",
-      icon: Users,
-    },
-    {
-      label: "Active Operators",
-      value: summary ? String(summary.activeOperators) : "—",
-      icon: UserCheck,
-    },
-    {
-      label: "Verified Revenue",
-      value: summary
-        ? `BDT ${summary.totalVerifiedRevenue.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}`
-        : "—",
-      icon: Banknote,
-    },
-    {
-      label: "Collected Weight",
-      value: summary ? `${summary.totalCollectedWeight.toFixed(2)} kg` : "—",
-      icon: Scale,
-    },
-    {
-      label: "Recyclable Weight",
-      value: summary ? `${summary.totalRecyclableWeight.toFixed(2)} kg` : "—",
-      icon: Recycle,
-    },
-    {
-      label: "Non-Recyclable Weight",
-      value: summary
-        ? `${summary.totalNonRecyclableWeight.toFixed(2)} kg`
-        : "—",
-      icon: Trash2,
-    },
-  ];
+  const metricCards = buildAdminDashboardMetricCards(analytics).map((card) => ({
+    ...card,
+    icon: METRIC_ICONS[card.key],
+  }));
 
   return (
     <div className="space-y-6">
