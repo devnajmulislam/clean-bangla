@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Badge } from "@/components/ui/badge";
+import { CleanBanglaLogo } from "@/components/brand/CleanBanglaLogo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -172,7 +173,13 @@ export function LoginForm({ demoRoles = DEFAULT_DEMO_ROLES }: LoginFormProps) {
 
   return (
     <Card className="w-full max-w-lg">
-      <CardHeader className="space-y-1">
+      <CardHeader className="space-y-1 text-center">
+        <CleanBanglaLogo
+          variant="crest"
+          size="sm"
+          showTagline
+          className="mx-auto mb-2"
+        />
         <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
         <CardDescription>
           Sign in to your CleanBangla account to manage waste collections.

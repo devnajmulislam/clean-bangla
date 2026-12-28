@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { Navbar, type NavbarUser } from "@/components/layout/Navbar";
+import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WasteAssistantWidget } from "@/components/ai/WasteAssistantWidget";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import type { NavbarUser } from "@/lib/navbar-user";
 import { getServerSession } from "@/lib/session";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  applicationName: "CleanBangla",
   title: {
-    default: "CleanBangla",
+    default: "CleanBangla — Clean City • Green Bangladesh",
     template: "%s | CleanBangla",
   },
   description:
-    "CleanBangla — Smart Waste Collection & Recycling Platform.",
+    "Clean City • Green Bangladesh — Smart Waste Collection & Recycling Platform.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,6 +29,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         email: session.user.email,
         role:
           typeof userRecord?.role === "string" ? userRecord.role : "CUSTOMER",
+        image:
+          typeof session.user.image === "string" ? session.user.image : null,
       }
     : null;
 

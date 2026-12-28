@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { CleanBanglaLogo } from "@/components/brand/CleanBanglaLogo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -100,7 +101,13 @@ export function RegisterForm() {
 
   return (
     <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1">
+      <CardHeader className="space-y-1 text-center">
+        <CleanBanglaLogo
+          variant="crest"
+          size="sm"
+          showTagline
+          className="mx-auto mb-2"
+        />
         <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
         <CardDescription>
           Register as a CleanBangla customer to schedule waste pickups.

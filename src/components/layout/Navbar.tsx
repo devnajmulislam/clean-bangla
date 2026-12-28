@@ -3,27 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  LayoutDashboard,
-  Leaf,
-  LogOut,
-  Menu,
-  User as UserIcon,
-  X,
-} from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { LayoutDashboard, Menu, X } from "lucide-react";
+import { CleanBanglaLogo } from "@/components/brand/CleanBanglaLogo";
+import { buttonVariants } from "@/components/ui/button";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { ProfileDropdown } from "@/components/layout/ProfileDropdown";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
+import { getProfilePathByRole, type NavbarUser } from "@/lib/navbar-user";
 import { getDashboardPathByRole } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
-export interface NavbarUser {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-}
+export type { NavbarUser };
 
 interface NavbarProps {
   initialUser: NavbarUser | null;
@@ -50,10 +41,15 @@ export function Navbar({ initialUser }: NavbarProps) {
             "string"
               ? ((clientSession.user as Record<string, unknown>).role as string)
               : "CUSTOMER",
+          image:
+            typeof clientSession.user.image === "string"
+              ? clientSession.user.image
+              : null,
         }
       : null;
 
   const dashboardHref = getDashboardPathByRole(activeUser?.role);
+  const profileHref = getProfilePathByRole(activeUser?.role);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -76,26 +72,24 @@ export function Navbar({ initialUser }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 font-bold tracking-tight text-foreground"
+          aria-label="CleanBangla home"
+          className="flex shrink-0 items-center text-foreground"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
-            <Leaf className="h-4 w-4" />
-          </span>
-          <span className="text-lg">CleanBangla</span>
+          <CleanBanglaLogo variant="horizontal" size="sm" decorative />
         </Link>
 
-        {/* Desktop navigation */}
-        <nav className="hidden items-center gap-6 md:flex">
+        {/* Desktop public navigation */}
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`text-sm font-medium transition-colors hover:text-emerald-600 ${
+              className={`whitespace-nowrap text-sm font-medium transition-colors hover:text-[#016300] dark:hover:text-[#72DF60] ${
                 pathname === link.href
-                  ? "text-emerald-600"
+                  ? "text-[#016300] dark:text-[#72DF60]"
                   : "text-muted-foreground"
               }`}
             >
@@ -104,52 +98,49 @@ export function Navbar({ initialUser }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Desktop auth actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        {/* Actions & responsive menu toggle */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeToggle />
           {activeUser ? (
             <>
               <NotificationBell userRole={activeUser.role} />
               <Link
                 href={dashboardHref}
-                className={buttonVariants({
-                  variant: "ghost",
-                  size: "sm",
-                  className: "gap-1.5",
-                })}
+                className={cn(
+                  buttonVariants({
+                    variant:
+                      pathname === dashboardHref ||
+                      pathname.startsWith(`${dashboardHref}/`)
+                        ? "secondary"
+                        : "ghost",
+                    size: "sm",
+                  }),
+                  "hidden gap-1.5 px-2.5 md:inline-flex",
+                )}
               >
                 <LayoutDashboard className="h-4 w-4" />
-                Dashboard
+                <span>Dashboard</span>
               </Link>
-              {activeUser.role === "CUSTOMER" && (
-                <Link
-                  href="/dashboard/profile"
-                  className={buttonVariants({
-                    variant: "outline",
-                    size: "sm",
-                    className: "gap-1.5",
-                  })}
-                >
-                  <UserIcon className="h-4 w-4" />
-                  Profile
-                </Link>
-              )}
-              <Badge variant="secondary" className="text-xs">
-                {activeUser.name} ({activeUser.role})
-              </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="gap-1.5 text-destructive hover:text-destructive"
-              >
-                <LogOut className="h-4 w-4" />
-                {loggingOut ? "Logging out..." : "Logout"}
-              </Button>
+              <div className="md:hidden">
+                <ProfileDropdown
+                  user={activeUser}
+                  profileHref={profileHref}
+                  onLogout={handleLogout}
+                  loggingOut={loggingOut}
+                  compact
+                />
+              </div>
+              <div className="hidden md:block">
+                <ProfileDropdown
+                  user={activeUser}
+                  profileHref={profileHref}
+                  onLogout={handleLogout}
+                  loggingOut={loggingOut}
+                />
+              </div>
             </>
           ) : (
-            <>
+            <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/login"
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -160,23 +151,19 @@ export function Navbar({ initialUser }: NavbarProps) {
                 href="/register"
                 className={buttonVariants({
                   size: "sm",
-                  className: "bg-emerald-600 text-white hover:bg-emerald-700",
+                  className:
+                    "bg-[#016300] text-white hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60]",
                 })}
               >
                 Register
               </Link>
-            </>
+            </div>
           )}
-        </div>
-
-        {/* Mobile menu toggle */}
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-          {activeUser && <NotificationBell userRole={activeUser.role} />}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-foreground hover:bg-accent min-[375px]:h-9 min-[375px]:w-9 lg:hidden"
+            aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? (
@@ -188,63 +175,38 @@ export function Navbar({ initialUser }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Responsive mobile & tablet drawer */}
       {mobileOpen && (
-        <div className="border-t border-border bg-background px-4 py-4 md:hidden">
+        <div className="border-t border-border bg-background px-4 py-4 lg:hidden">
           <div className="flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-foreground hover:text-emerald-600"
+                className={`text-sm font-medium transition-colors hover:text-[#016300] dark:hover:text-[#72DF60] ${
+                  pathname === link.href
+                    ? "text-[#016300] dark:text-[#72DF60]"
+                    : "text-foreground"
+                }`}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="border-t border-border pt-3">
+            <div className="border-t border-border pt-3 md:hidden">
               {activeUser ? (
-                <div className="flex flex-col space-y-2">
-                  <span className="text-xs text-muted-foreground">
-                    Signed in as {activeUser.name} ({activeUser.role})
-                  </span>
-                  <Link
-                    href={dashboardHref}
-                    onClick={() => setMobileOpen(false)}
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                      className: "w-full justify-start gap-2",
-                    })}
-                  >
-                    <LayoutDashboard className="h-4 w-4" />
-                    Dashboard
-                  </Link>
-                  {activeUser.role === "CUSTOMER" && (
-                    <Link
-                      href="/dashboard/profile"
-                      onClick={() => setMobileOpen(false)}
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "sm",
-                        className: "w-full justify-start gap-2",
-                      })}
-                    >
-                      <UserIcon className="h-4 w-4" />
-                      Profile
-                    </Link>
-                  )}
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={handleLogout}
-                    disabled={loggingOut}
-                    className="w-full justify-start gap-2"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    {loggingOut ? "Logging out..." : "Logout"}
-                  </Button>
-                </div>
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "w-full justify-start gap-2",
+                  })}
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Dashboard
+                </Link>
               ) : (
                 <div className="flex flex-col gap-2">
                   <Link
@@ -264,7 +226,7 @@ export function Navbar({ initialUser }: NavbarProps) {
                     className={buttonVariants({
                       size: "sm",
                       className:
-                        "w-full bg-emerald-600 text-white hover:bg-emerald-700",
+                        "w-full bg-[#016300] text-white hover:bg-[#014d00] dark:bg-[#49C843] dark:text-slate-950 dark:hover:bg-[#72DF60]",
                     })}
                   >
                     Register

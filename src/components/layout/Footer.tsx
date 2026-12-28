@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Leaf, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
+import { CleanBanglaLogo } from "@/components/brand/CleanBanglaLogo";
 import { listPublicCategories } from "@/services/collectionRequest.service";
 import type { WasteCategory } from "@/types/wasteCategory";
 
@@ -30,12 +31,10 @@ export function Footer() {
         <div className="min-w-0 space-y-3">
           <Link
             href="/"
-            className="flex items-center gap-2 font-bold tracking-tight text-foreground"
+            aria-label="CleanBangla — Clean City • Green Bangladesh"
+            className="inline-flex items-center text-foreground"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
-              <Leaf className="h-4 w-4" />
-            </span>
-            <span className="text-lg">CleanBangla</span>
+            <CleanBanglaLogo variant="horizontal" size="sm" showTagline decorative />
           </Link>
           <p className="text-xs leading-relaxed text-muted-foreground">
             Smart Waste Collection &amp; Recycling Platform connecting

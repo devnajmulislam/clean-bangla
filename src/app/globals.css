@@ -50,7 +50,7 @@
 }
 
 :root {
-  --brand: #639721;
+  --brand: #016300;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -86,7 +86,7 @@
 }
 
 .dark {
-  --brand: #7ab82e;
+  --brand: #49c843;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

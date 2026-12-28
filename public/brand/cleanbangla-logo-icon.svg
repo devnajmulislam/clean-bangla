@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="CleanBangla brand mark">
+  <!-- Upper clockwise recycling arc -->
+  <path
+    d="M13 19.8A23 23 0 0 1 48.8 16.5"
+    stroke="#016300"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+  <path d="M52.8 22.4L42.8 19.2L50.4 11.8Z" fill="#016300" />
+
+  <!-- Lower clockwise return recycling arc -->
+  <path
+    d="M50.5 46.2A23 23 0 0 1 15.2 48"
+    stroke="#016300"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+  <path d="M11.2 41.8L21.2 45L13.6 52.4Z" fill="#016300" />
+
+  <!-- Stylized eco leaves at rear-left -->
+  <path
+    d="M11.5 34C11.5 28.4 15.5 24.8 20.2 24.8C19.8 30.2 16.3 34 11.5 34Z"
+    fill="#2F9E1A"
+  />
+  <path
+    d="M12.4 38.2C9.6 35.4 9.8 31.2 13.6 29.8C15.5 32.8 14.8 36.4 12.4 38.2Z"
+    fill="#016300"
+  />
+
+  <!-- Subtle road arc -->
+  <path
+    d="M18.5 44.2C27.5 42 38.5 42 47.5 44"
+    stroke="#016300"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+
+  <!-- Compactor body -->
+  <path
+    d="M19.8 38.6L21.9 27.4C22.2 26.2 23.2 25.4 24.4 25.4H37.2C38 25.4 38.6 26 38.6 26.8V38.6H35.6C35.2 36.5 33.4 35 31.2 35C29 35 27.2 36.5 26.8 38.6H19.8Z"
+    fill="#016300"
+  />
+  <!-- Crisp 3-chevron recycling loop inside truck body -->
+  <g stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28.2 28.6H32.2L31.1 27.2" />
+    <path d="M33.2 30.4L31.2 34L32.8 33.6" />
+    <path d="M29.4 34L27.2 30.4L26.8 32" />
+  </g>
+
+  <!-- Truck cab -->
+  <path
+    d="M40.4 27.6H44.6C46 27.6 47.2 28.4 47.8 29.7L49.7 34.4C50 35.1 50.1 35.8 50.1 36.6V38.6H47.6C47.2 36.5 45.4 35 43.2 35C41.9 35 40.9 35.6 40.4 36.5V27.6Z"
+    fill="#016300"
+  />
+  <path d="M42.2 29.6H44.8L46.4 33.4H42.2V29.6Z" fill="#FFFFFF" />
+
+  <!-- Wheels -->
+  <circle cx="24.2" cy="39.2" r="3" fill="#016300" />
+  <circle cx="24.2" cy="39.2" r="1.2" fill="#FFFFFF" />
+  <circle cx="43.5" cy="39.2" r="3" fill="#016300" />
+  <circle cx="43.5" cy="39.2" r="1.2" fill="#FFFFFF" />
+</svg>

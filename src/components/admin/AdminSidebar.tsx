@@ -7,9 +7,9 @@ import {
   LayoutDashboard,
   MapPin,
   Recycle,
-  ShieldCheck,
   Users,
 } from "lucide-react";
+import { CleanBanglaLogo } from "@/components/brand/CleanBanglaLogo";
 
 const ADMIN_LINKS = [
   {
@@ -44,9 +44,9 @@ export function AdminSidebar() {
 
   return (
     <aside className="w-full shrink-0 border-b border-border bg-muted/30 md:w-64 md:border-b-0 md:border-r">
-      <div className="flex items-center gap-2 border-b border-border px-4 py-4">
-        <ShieldCheck className="h-5 w-5 text-emerald-600" />
-        <span className="font-semibold tracking-tight">Admin Console</span>
+      <div className="flex min-w-0 items-center gap-2.5 border-b border-border px-4 py-4">
+        <CleanBanglaLogo variant="icon" size="sm" decorative />
+        <span className="truncate font-semibold tracking-tight">Admin Console</span>
       </div>
       <nav className="flex gap-1 overflow-x-auto p-3 md:flex-col">
         {ADMIN_LINKS.map((item) => {
@@ -58,7 +58,7 @@ export function AdminSidebar() {
               href={item.href}
               className={`flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-[#016300] text-white shadow-xs dark:bg-[#49C843] dark:text-slate-950"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >
