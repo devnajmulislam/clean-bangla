@@ -53,10 +53,17 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(buildApiUrl(path), {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(path), {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "Unable to reach the CleanBangla API server. Please check your connection and try again.",
+    );
+  }
 
   const payload = (await response.json().catch(() => ({}))) as {
     message?: string;
@@ -85,13 +92,20 @@ export async function apiUpload<T>(
   const formData = new FormData();
   formData.append("image", file);
 
-  const response = await fetch(buildApiUrl(path, options.rawBaseUrl), {
-    method: options.method ?? "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(path, options.rawBaseUrl), {
+      method: options.method ?? "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+  } catch {
+    throw new Error(
+      "Unable to upload image to the CleanBangla server. Please check your connection and try again.",
+    );
+  }
 
   const payload = (await response.json().catch(() => ({}))) as {
     message?: string;

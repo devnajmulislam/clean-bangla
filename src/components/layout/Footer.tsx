@@ -27,12 +27,12 @@ export function Footer() {
     <footer className="border-t border-border bg-muted/30">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {/* Brand */}
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <Link
             href="/"
             className="flex items-center gap-2 font-bold tracking-tight text-foreground"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
               <Leaf className="h-4 w-4" />
             </span>
             <span className="text-lg">CleanBangla</span>
@@ -45,7 +45,7 @@ export function Footer() {
         </div>
 
         {/* Quick Navigation */}
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <h3 className="text-sm font-semibold text-foreground">Quick Links</h3>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>
@@ -80,17 +80,17 @@ export function Footer() {
         </div>
 
         {/* Dynamic Waste Categories */}
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <h3 className="text-sm font-semibold text-foreground">
             Waste Categories
           </h3>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             {categories.length > 0 ? (
               categories.map((cat) => (
-                <li key={cat.id}>
+                <li key={cat.id} className="min-w-0">
                   <Link
                     href="/waste-categories"
-                    className="hover:text-emerald-600"
+                    className="block break-words [overflow-wrap:anywhere] hover:text-emerald-600"
                   >
                     {cat.name}
                   </Link>
@@ -110,12 +110,12 @@ export function Footer() {
         </div>
 
         {/* Contact & Social */}
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <h3 className="text-sm font-semibold text-foreground">Contact</h3>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li className="flex items-center gap-2">
+            <li className="flex min-w-0 items-center gap-2">
               <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-              <span>contact@cleanbangla.example</span>
+              <span className="break-words [overflow-wrap:anywhere]">contact@cleanbangla.example</span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-3.5 w-3.5 shrink-0 text-emerald-600" />

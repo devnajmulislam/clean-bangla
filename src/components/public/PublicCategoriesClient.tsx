@@ -80,9 +80,9 @@ export function PublicCategoriesClient() {
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <form
           onSubmit={handleSearchSubmit}
-          className="flex flex-1 items-center gap-2"
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap"
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1 basis-48">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
@@ -95,16 +95,16 @@ export function PublicCategoriesClient() {
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            className="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
           >
             Search
           </button>
         </form>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label
             htmlFor="category-sort"
-            className="text-xs font-medium text-muted-foreground"
+            className="shrink-0 text-xs font-medium text-muted-foreground"
           >
             Sort by:
           </label>
@@ -120,7 +120,7 @@ export function PublicCategoriesClient() {
               setSortOrder(order);
               setPage(1);
             }}
-            className="rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none sm:flex-initial"
           >
             <option value="name:asc">Name (A-Z)</option>
             <option value="name:desc">Name (Z-A)</option>
@@ -190,7 +190,7 @@ export function PublicCategoriesClient() {
             {categories.map((category) => (
               <article
                 key={category.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-emerald-500/50 hover:shadow-md"
+                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:border-emerald-500/50 hover:shadow-md"
               >
                 <div className="relative h-48 w-full bg-muted">
                   <Image
@@ -202,16 +202,16 @@ export function PublicCategoriesClient() {
                     className="object-cover"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-lg font-semibold text-foreground">
+                <div className="flex min-w-0 flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-lg font-semibold text-foreground">
                       {category.name}
                     </h2>
                     <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       BDT {category.pricePerKg}/kg
                     </span>
                   </div>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-2 flex-1 break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-muted-foreground">
                     {category.description}
                   </p>
                   {category.acceptedWaste.length > 0 && (
@@ -223,7 +223,7 @@ export function PublicCategoriesClient() {
                         {category.acceptedWaste.map((item) => (
                           <span
                             key={item}
-                            className="rounded-md bg-muted px-2 py-0.5 text-xs text-foreground/80"
+                            className="break-words rounded-md bg-muted px-2 py-0.5 text-xs text-foreground/80"
                           >
                             {item}
                           </span>
@@ -246,7 +246,7 @@ export function PublicCategoriesClient() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}

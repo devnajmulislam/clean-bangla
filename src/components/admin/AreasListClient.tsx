@@ -281,25 +281,27 @@ export function AreasListClient() {
           {areas.map((area) => {
             const isBusy = busyId === area.id;
             return (
-              <Card key={area.id} className="flex flex-col justify-between">
+              <Card key={area.id} className="flex min-w-0 flex-col justify-between">
                 <CardHeader>
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <MapPin className="h-4 w-4 text-emerald-600" />
-                      {area.name}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <CardTitle className="flex min-w-0 flex-1 items-center gap-2 text-lg">
+                      <MapPin className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                        {area.name}
+                      </span>
                     </CardTitle>
                     <Badge
                       variant={area.isActive ? "default" : "destructive"}
-                      className={
+                      className={`shrink-0 ${
                         area.isActive
                           ? "bg-emerald-600 text-white hover:bg-emerald-600"
                           : ""
-                      }
+                      }`}
                     >
                       {area.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </div>
-                  <CardDescription>
+                  <CardDescription className="break-words">
                     {area.city}, {area.district}
                   </CardDescription>
                 </CardHeader>

@@ -27,9 +27,9 @@ export default async function OperatorLayout({
   }
 
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
+    <div className="flex flex-1 flex-col min-w-0 md:flex-row">
       <OperatorSidebar />
-      <main className="flex-1 p-6 sm:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
 }

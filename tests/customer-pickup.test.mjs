@@ -257,3 +257,41 @@ test("createCollectionRequest attaches Idempotency-Key header when provided", as
     globalThis.fetch = originalFetch;
   }
 });
+
+test("createCollectionRequest translates network/CORS failures into user-friendly message", async () => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (url) => {
+    const pathname = new URL(String(url), "http://localhost:3000").pathname;
+    if (pathname === "/api/auth/token") {
+      return new Response(JSON.stringify({ token: "jwt-token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    throw new TypeError("Failed to fetch");
+  };
+
+  try {
+    await assert.rejects(
+      () =>
+        createCollectionRequest(
+          {
+            wasteItems: [{ categoryId: "cat-1", estimatedWeight: 1.5 }],
+            pickupAddress: {
+              addressDetails: "House 1, Road 2",
+              city: "Dhaka",
+              district: "Dhaka",
+              serviceAreaId: "area-1",
+            },
+            preferredPickupDate: "2026-12-29",
+            preferredPickupTime: "09:00 AM - 12:00 PM",
+          },
+          { idempotencyKey: "12345678-abcd-ef01" },
+        ),
+      /Unable to reach the CleanBangla API server/,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

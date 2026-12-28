@@ -330,7 +330,7 @@ export function CategoriesListClient() {
           {categories.map((cat) => {
             const isBusy = busyId === cat.id;
             return (
-              <Card key={cat.id} className="flex flex-col justify-between">
+              <Card key={cat.id} className="flex min-w-0 flex-col justify-between">
                 <CardHeader className="space-y-3">
                   <div className="flex items-start gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -341,7 +341,7 @@ export function CategoriesListClient() {
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <CardTitle className="truncate text-lg">
+                        <CardTitle className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-lg">
                           {cat.name}
                         </CardTitle>
                         <Badge

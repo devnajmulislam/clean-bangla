@@ -479,7 +479,7 @@ export function RequestPickupForm() {
                       return (
                         <div
                           key={cat.id}
-                          className={`rounded-lg border p-4 transition-colors ${
+                          className={`min-w-0 rounded-lg border p-4 transition-colors ${
                             isSelected
                               ? "border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/20"
                               : "border-border"
@@ -493,21 +493,21 @@ export function RequestPickupForm() {
                               className="h-14 w-14 shrink-0 rounded-md border border-border object-cover"
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <h3 className="truncate font-semibold">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] font-semibold">
                                   {cat.name}
                                 </h3>
-                                <Badge variant="secondary">
+                                <Badge variant="secondary" className="shrink-0">
                                   ৳{cat.pricePerKg}/kg
                                 </Badge>
                               </div>
-                              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                              <p className="mt-1 line-clamp-2 break-words text-xs text-muted-foreground">
                                 {cat.description}
                               </p>
                             </div>
                           </div>
 
-                          <div className="mt-3 flex items-center justify-between gap-2">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                             <Button
                               type="button"
                               size="sm"
@@ -778,13 +778,13 @@ export function RequestPickupForm() {
                   {selectedItems.map((item) => (
                     <div
                       key={item.category.id}
-                      className="flex justify-between text-xs sm:text-sm"
+                      className="flex flex-wrap justify-between gap-2 text-xs sm:text-sm"
                     >
-                      <span>
+                      <span className="min-w-0 break-words">
                         {item.category.name} ({item.weight} kg × ৳
                         {item.category.pricePerKg}/kg)
                       </span>
-                      <span className="font-medium">
+                      <span className="shrink-0 font-medium">
                         ৳{item.estimatedFee.toFixed(2)}
                       </span>
                     </div>

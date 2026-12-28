@@ -86,15 +86,15 @@ export function ServicesClient() {
           return (
             <div
               key={stage.title}
-              className="rounded-2xl border border-border bg-card p-6 shadow-xs"
+              className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                 <Icon className="h-5 w-5" />
               </div>
-              <h2 className="mt-4 text-lg font-semibold text-foreground">
+              <h2 className="mt-4 break-words text-lg font-semibold text-foreground">
                 {stage.title}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">
                 {stage.description}
               </p>
             </div>
@@ -103,12 +103,12 @@ export function ServicesClient() {
       </section>
 
       {/* Supported Service Areas */}
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <section className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <MapPin className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-              Supported Service Areas
+              <MapPin className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <span className="break-words">Supported Service Areas</span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Active pickup zones currently confirmed by CleanBangla.
@@ -116,7 +116,7 @@ export function ServicesClient() {
           </div>
           <Link
             href="/dashboard/request-pickup"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:w-auto"
           >
             Request Pickup
             <ArrowRight className="h-4 w-4" />
@@ -155,21 +155,21 @@ export function ServicesClient() {
             {areas.map((area) => (
               <div
                 key={area.id}
-                className="rounded-xl border border-border bg-muted/30 p-4"
+                className="min-w-0 rounded-xl border border-border bg-muted/30 p-4"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-semibold text-foreground">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-base font-semibold text-foreground">
                     {area.name}
                   </h3>
-                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                     Active
                   </span>
                 </div>
-                <p className="mt-1 text-xs font-medium text-muted-foreground">
+                <p className="mt-1 break-words [overflow-wrap:anywhere] text-xs font-medium text-muted-foreground">
                   {area.city}, {area.district}
                 </p>
                 {area.description && (
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 break-words [overflow-wrap:anywhere] text-sm text-muted-foreground">
                     {area.description}
                   </p>
                 )}
@@ -180,12 +180,12 @@ export function ServicesClient() {
       </section>
 
       {/* Active Categories Overview */}
-      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <section className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <Recycle className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-              Active Waste Categories
+              <Recycle className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <span className="break-words">Active Waste Categories</span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Categories currently accepted for collection and recycling.
@@ -193,7 +193,7 @@ export function ServicesClient() {
           </div>
           <Link
             href="/waste-categories"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             Browse All Categories
             <ArrowRight className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function ServicesClient() {
             {categories.slice(0, 6).map((cat) => (
               <div
                 key={cat.id}
-                className="flex items-center gap-3.5 rounded-xl border border-border p-3.5"
+                className="flex min-w-0 items-center gap-3.5 rounded-xl border border-border p-3.5"
               >
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                   <Image
@@ -231,10 +231,10 @@ export function ServicesClient() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-foreground">
+                  <h3 className="break-words [overflow-wrap:anywhere] text-sm font-semibold leading-snug text-foreground">
                     {cat.name}
                   </h3>
-                  <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                     BDT {cat.pricePerKg}/kg
                   </p>
                 </div>

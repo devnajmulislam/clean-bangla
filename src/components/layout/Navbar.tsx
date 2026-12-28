@@ -14,6 +14,7 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPathByRole } from "@/lib/roles";
 
@@ -104,7 +105,8 @@ export function Navbar({ initialUser }: NavbarProps) {
         </nav>
 
         {/* Desktop auth actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
+          <ThemeToggle />
           {activeUser ? (
             <>
               <NotificationBell userRole={activeUser.role} />
@@ -169,6 +171,7 @@ export function Navbar({ initialUser }: NavbarProps) {
 
         {/* Mobile menu toggle */}
         <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
           {activeUser && <NotificationBell userRole={activeUser.role} />}
           <button
             type="button"
